@@ -1,5 +1,6 @@
-import { HttpError, signFile } from "@/lib/auth";
+import { HttpError } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { signWords } from "@/lib/lessons";
 import { intParam, userRoute } from "@/lib/route";
 import type { Word } from "@/lib/types";
 import { award, TODAY } from "@/lib/xp";
@@ -17,7 +18,7 @@ export const GET = userRoute(async ({ user }) => {
     left join word_progress wp on wp.word_id = w.id and wp.user_id = ${user.id}
     where wp.due is null or wp.due <= ${TODAY()}
     order by wp.due nulls last, l.position, w.position limit 20`;
-  return words.map((w) => ({ ...w, audio: w.audio && signFile(w.audio) }));
+  return signWords(words);
 });
 
 export const POST = userRoute(async ({ req, user }) => {

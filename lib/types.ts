@@ -1,6 +1,6 @@
 export type User = {
   id: string; first_name: string; last_name: string; username: string | null; photo_url: string | null;
-  role: "student" | "admin"; xp: number; streak: number; best_streak: number; last_active: string | null;
+  role: "student" | "admin"; xp: number; streak: number; best_streak: number; last_active: string | null; notify: boolean;
 };
 export type LessonCard = {
   id: number; unit_id: number; title: string; hanzi: string; summary: string; published: boolean;
@@ -11,7 +11,7 @@ export type Unit = { id: number; title: string; hanzi: string; published: boolea
 export type Home = { user: User; units: Unit[]; due: number; today_xp: number; week: number[] };
 export type Word = {
   id: number; hanzi: string; pinyin: string; translation: string;
-  example: string; example_pinyin: string; example_translation: string; audio: string | null; box?: number;
+  example: string; example_pinyin: string; example_translation: string; audio: string | null; example_audio?: string | null; box?: number;
 };
 export type Question = { id: number; prompt: string; options: string[]; answer: number; explanation: string };
 export type SubmissionStatus = "pending" | "accepted" | "revise";
@@ -24,7 +24,10 @@ export type Lesson = {
   id: number; unit_id: number; title: string; hanzi: string; summary: string; video_url: string; body: string;
   homework: string; published: boolean; words: Word[]; questions: Question[]; submission: Submission | null;
   viewed: boolean; completed: boolean; quiz_best: number | null;
+  announced: boolean; voices: Record<string, string>; // voiceKey -> audio havolasi
 };
+export type VoiceItem = { key: string; kind: "word" | "phrase" | "example"; word?: number; hanzi: string; pinyin: string; translation: string; audio: string | null };
+export type VoiceLesson = { id: number; title: string; hanzi: string; items: VoiceItem[] };
 export type Reward = { xp: number; streak: number };
 export const PRACTICE_KINDS = ["tone", "listen", "speak", "write"] as const;
 export type PracticeKind = (typeof PRACTICE_KINDS)[number];

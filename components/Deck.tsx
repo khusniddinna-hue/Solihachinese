@@ -80,7 +80,7 @@ export default function Deck({ lesson }: { lesson?: number }) {
             <div className="row" style={{ gap: 4 }}><span className="pinyin">{word.pinyin}</span><Sound word={word} /></div>
             <h1>{word.translation}</h1>
             {word.example && <div style={{ borderTop: "1px solid var(--line)", paddingTop: 14, width: "100%" }}>
-              <p className="zh" style={{ fontSize: 21 }}>{word.example}</p>
+              <div className="row" style={{ gap: 4, justifyContent: "center" }}><p className="zh" style={{ fontSize: 21 }}>{word.example}</p>{word.example_audio && <Sound word={{ hanzi: word.example, pinyin: word.example_pinyin, audio: word.example_audio }} />}</div>
               <p className="small" style={{ color: "var(--red-ink)" }}>{word.example_pinyin}</p>
               <p className="muted small">{word.example_translation}</p></div>}
           </div>

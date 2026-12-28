@@ -9,7 +9,8 @@ export type Route =
   | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" }
   | { name: "deck"; lesson?: number } | { name: "quiz"; lesson: number }
   | { name: "practice"; kind: PracticeKind; lesson?: number; word?: number }
-  | { name: "admin"; tab?: "homework" | "lessons" | "students" | "bot" } | { name: "edit"; lesson: number };
+  | { name: "admin"; tab?: "homework" | "lessons" | "students" | "bot" } | { name: "edit"; lesson: number }
+  | { name: "voice"; lesson?: number | "all" };
 export type Tab = "home" | "words" | "homework" | "rank" | "profile";
 
 type AppState = {

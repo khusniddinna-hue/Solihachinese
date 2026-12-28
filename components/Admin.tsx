@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic } from "@/lib/telegram";
-import type { Submission, Unit, User } from "@/lib/types";
+import type { Submission, Unit, User, VoiceLesson } from "@/lib/types";
 import { Icon } from "./icons";
 import { Avatar, dateText, Empty, Files, Header, Loading, Segmented, Sheet, Tian, useAction, useApp } from "./ui";
 
@@ -84,6 +84,8 @@ function Grade({ row: r, onDone }: { row: Row; onDone(): void }) {
 function Lessons() {
   const { home, refresh, push } = useApp();
   const { busy, run } = useAction();
+  const { data: voices } = useApi<VoiceLesson[]>("admin/voices");
+  const spoken = voices?.flatMap((v) => v.items) ?? [];
   const [unit, setUnit] = useState<Partial<Unit> | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
   const [title, setTitle] = useState("");
@@ -108,6 +110,10 @@ function Lessons() {
 
   return (
     <>
+      {voices && <button className="card row" onClick={() => push({ name: "voice" })}>
+        <span className="tag red"><Icon name="mic" size={20} /></span>
+        <span className="grow"><h3>Ovoz yozish</h3><span className="muted small num">{spoken.length} tadan {spoken.filter((i) => i.audio).length} tasi yozilgan</span></span>
+        <Icon name="next" size={20} /></button>}
       <div className="admin-units">
         {home.units.map((u, ui) => (
           <section className="col" style={{ gap: 8 }} key={u.id}>
@@ -188,8 +194,15 @@ function Bot() {
     <section className="card col">
       <div className="row"><h2 className="grow">@{data.username}</h2>{data.connected ? <span className="tag jade">Ulangan</span> : <span className="tag">Ulanmagan</span>}</div>
       <p className="muted">{data.other ? "Bu bot boshqa dasturga ulangan, shuning uchun unga tegmaymiz."
-        : data.connected ? "Bot /start yozganlarga salomlashib, ilova tugmasini yuboradi. Vazifa tekshirilganda o‘quvchiga xabar boradi."
+        : data.connected ? "Bot /start yozganlarga salomlashib, ilova tugmasini yuboradi."
         : "Ulasangiz, bot /start yozganlarga salomlashib, ilova tugmasini yuboradi va chat pastida \"Darslar\" tugmasi chiqadi."}</p>
+      {!data.other && <><h3>Bot o‘zi yuboradigan xabarlar</h3>
+        <ul className="muted" style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>
+          <li>Sizga: o‘quvchi vazifa topshirganda</li>
+          <li>O‘quvchiga: vazifasi tekshirilganda</li>
+          <li>O‘quvchilarga: yangi dars ochilganda, siz "Xabar yuborish"ni bossangiz</li>
+          <li>O‘quvchiga: takrorlanadigan so‘zi bo‘lsa va o‘sha kuni hali shug‘ullanmagan bo‘lsa, kechki 18:00 dan 19:00 gacha</li>
+        </ul></>}
       {!data.other && !data.connected && <><button className="btn" disabled={busy} onClick={connect}>Botni ulash</button>
         <p className="muted small">Bot hozir boshqa dasturda ishlayotgan bo‘lsa, u to‘xtab qoladi.</p></>}
     </section>
