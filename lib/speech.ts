@@ -1,9 +1,17 @@
 import syllables from "./syllables.json";
 
 const SYLLABLES = new Set(syllables);
-const MARKS: Record<string, [string, number]> = {};
-for (const [base, marked] of Object.entries({ a: "āáǎà", e: "ēéěè", i: "īíǐì", o: "ōóǒò", u: "ūúǔù", v: "ǖǘǚǜ" }))
+export const MARKS: Record<string, [string, number]> = {};
+const MARKED: Record<string, string> = { a: "āáǎà", e: "ēéěè", i: "īíǐì", o: "ōóǒò", u: "ūúǔù", v: "ǖǘǚǜ" };
+for (const [base, marked] of Object.entries(MARKED))
   [...marked].forEach((c, i) => (MARKS[c] = [base, i + 1]));
+
+/** Bo‘g‘inga ohang belgisini qo‘yadi: ("hao", 3) -> "hǎo". Belgi a yoki e ustiga, "ou" da o ustiga, aks holda oxirgi unliga tushadi. */
+export function markTone(name: string, tone: number) {
+  const s = name.replace("uu", "v");
+  const at = s.search(/[ae]/) >= 0 ? s.search(/[ae]/) : s.includes("ou") ? s.indexOf("o") : s.search(/[iouv][^iouv]*$/);
+  return (s.slice(0, at) + MARKED[s[at]][tone - 1] + s.slice(at + 1)).replace("v", "ü");
+}
 
 type Syllable = { name: string; tone: number };
 
@@ -61,28 +69,84 @@ function bounds(buffer: AudioBuffer) {
   return [a / buffer.sampleRate, b / buffer.sampleRate];
 }
 
-async function speakSyllables(pinyin: string) {
+type Clip = { buffer: AudioBuffer; at: number; from: number; length: number; volume: number };
+
+/** So‘zning bo‘g‘in yozuvlari va har biri qachon boshlanishi. */
+async function syllableClips(pinyin: string): Promise<Clip[]> {
   const list = parsePinyin(pinyin);
   list.forEach((s, i) => { if (s.tone === 3 && list[i + 1]?.tone === 3) s.tone = 2; });
   ctx ??= new AudioContext();
-  await ctx.resume();
   const loaded = await Promise.all(list.map(loadSyllable));
-  let at = ctx.currentTime + 0.03;
-  loaded.forEach((buffer, i) => {
-    if (!buffer) return;
+  let at = 0;
+  return loaded.flatMap((buffer, i) => {
+    if (!buffer) return [];
     const [from, to] = bounds(buffer);
     const neutral = list[i].tone === 5;
-    const length = (to - from) * (neutral ? 0.55 : 1);
+    const clip = { buffer, at, from, length: (to - from) * (neutral ? 0.55 : 1), volume: neutral ? 0.6 : 1 };
+    at += clip.length * 0.94;
+    return [clip];
+  });
+}
+
+// Har bir yangi ovoz avvalgisini to‘xtatadi: `run` o‘zgargan bo‘lsa, eskisi davom etmaydi.
+let run = 0;
+/** Yangrayotgan ovozni to‘xtatadi. */
+export function hush() {
+  player?.pause();
+  current.forEach((s) => { try { s.stop(); } catch {} });
+  current = [];
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+  return ++run;
+}
+
+async function playClips(id: number, load: Promise<Clip[]>) {
+  ctx ??= new AudioContext();
+  await ctx.resume();
+  const clips = await load;
+  if (id !== run || !clips.length) return false;
+  const start = ctx.currentTime + 0.03;
+  await Promise.all(clips.map(({ buffer, at, from, length, volume }) => new Promise<void>((done) => {
     const src = ctx!.createBufferSource(), gain = ctx!.createGain();
     src.buffer = buffer;
-    gain.gain.setValueAtTime(neutral ? 0.6 : 1, at);
-    gain.gain.setValueAtTime(neutral ? 0.6 : 1, at + length * 0.8);
-    gain.gain.linearRampToValueAtTime(0, at + length);
+    gain.gain.setValueAtTime(volume, start + at);
+    gain.gain.setValueAtTime(volume, start + at + length * 0.8);
+    gain.gain.linearRampToValueAtTime(0, start + at + length);
     src.connect(gain).connect(ctx!.destination);
-    src.start(at, from, length);
+    src.onended = () => done();
+    src.start(start + at, from, length);
     current.push(src);
-    at += length * 0.94;
-  });
+  })));
+  return id === run;
+}
+
+/** Faqat bo‘g‘in yozuvlari bilan aytadi: ohang mashqida aniq ohang kerak. */
+export const speakPinyin = (pinyin: string) => playClips(hush(), syllableClips(pinyin)).catch(() => false);
+
+export async function decodeAudio(bytes: ArrayBuffer) {
+  ctx ??= new AudioContext();
+  return ctx.decodeAudioData(bytes);
+}
+
+/** O‘quvchi yozuvi ko‘pincha past chiqadi, shuning uchun balandligi tenglashtiriladi. */
+export function playBuffer(buffer: AudioBuffer) {
+  const peak = buffer.getChannelData(0).reduce((a, b) => Math.max(a, Math.abs(b)), 0);
+  return playClips(hush(), Promise.resolve([{ buffer, at: 0, from: 0, length: buffer.duration, volume: Math.min(8, 0.9 / (peak || 1)) }])).catch(() => false);
+}
+
+/** Solishtirish uchun namuna tovushi: o‘qituvchi yozuvi, bo‘lmasa bo‘g‘in yozuvlari. */
+export async function referenceSamples(word: { pinyin: string; audio?: string | null }) {
+  if (word.audio) {
+    try {
+      const res = await fetch(word.audio);
+      if (res.ok) { const b = await decodeAudio(await res.arrayBuffer()); return { data: b.getChannelData(0), rate: b.sampleRate }; }
+    } catch { /* telefon bu formatni o‘qiy olmadi */ }
+  }
+  const clips = await syllableClips(word.pinyin);
+  if (!clips.length) return null;
+  const rate = clips[0].buffer.sampleRate, last = clips.at(-1)!;
+  const data = new Float32Array(Math.ceil((last.at + last.length) * rate));
+  for (const c of clips) data.set(c.buffer.getChannelData(0).subarray(Math.floor(c.from * rate), Math.floor((c.from + c.length) * rate)).subarray(0, data.length - Math.floor(c.at * rate)), Math.floor(c.at * rate));
+  return { data, rate };
 }
 
 const chineseVoice = () =>
@@ -90,23 +154,32 @@ const chineseVoice = () =>
 
 let player: HTMLAudioElement | null = null;
 
-/** Tartib: o‘qituvchi yozgan audio, telefonning xitoycha ovozi, bo‘g‘inma-bo‘g‘in yozuvlar. */
-export function speak(word: { hanzi: string; pinyin: string; audio?: string | null }) {
-  player?.pause();
-  current.forEach((s) => { try { s.stop(); } catch {} });
-  current = [];
+const playFile = (url: string) => new Promise<boolean>((done) => {
+  player = new Audio(url);
+  player.onended = () => done(true);
+  player.onerror = () => done(false);
+  player.play().catch(() => done(false));
+});
+
+const playVoice = (text: string, voice: SpeechSynthesisVoice) => new Promise<void>((done) => {
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice; u.lang = voice.lang; u.rate = 0.8;
+  u.onend = u.onerror = () => done();
+  setTimeout(done, 2000 + text.length * 700); // ba’zi telefonlar tugaganini xabar qilmaydi
+  speechSynthesis.speak(u);
+});
+
+/** Tartib: o‘qituvchi yozgan audio, telefonning xitoycha ovozi, bo‘g‘inma-bo‘g‘in yozuvlar. Oxirigacha aytilsa true. */
+export async function speak(word: { hanzi: string; pinyin: string; audio?: string | null }) {
+  const id = hush();
   if (word.audio) {
-    player = new Audio(word.audio);
-    player.play().catch(() => speakSyllables(word.pinyin));
-    return;
+    if (await playFile(word.audio)) return id === run;
+    if (id !== run) return false;
   }
   const voice = chineseVoice();
   if (voice) {
-    const u = new SpeechSynthesisUtterance(word.hanzi);
-    u.voice = voice; u.lang = voice.lang; u.rate = 0.8;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-    return;
+    await playVoice(word.hanzi, voice);
+    return id === run;
   }
-  speakSyllables(word.pinyin).catch(() => {});
+  return playClips(id, syllableClips(word.pinyin)).catch(() => false);
 }

@@ -5,7 +5,7 @@ import { Icon } from "./icons";
 import { Squares } from "./ui";
 
 const SHARDS = 512; // scripts/assets.mjs bilan bir xil
-const loadChar = async (char: string): Promise<CharacterJson> => {
+export const loadChar = async (char: string): Promise<CharacterJson> => {
   const res = await fetch(`/strokes/${char.codePointAt(0)! % SHARDS}.json`);
   const data = (await res.json())[char];
   if (!data) throw new Error("yo‘q");
