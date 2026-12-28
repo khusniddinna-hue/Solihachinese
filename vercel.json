@@ -1,6 +1,1 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
-  "regions": ["dub1"],
-  "ignoreCommand": "[ \"$VERCEL_ENV\" != \"production\" ]"
-}
+{ "$schema": "https://openapi.vercel.sh/vercel.json", "framework": "nextjs", "regions": ["dub1"] }

@@ -42,6 +42,10 @@ function seedSql() {
 }
 
 const url = process.env.DATABASE_URL;
+if (!url && process.env.VERCEL_ENV === "preview") {
+  console.log("Sinov nusxasi (preview): baza ulanmagan, bu qadam o'tkazib yuborildi.");
+  process.exit(0);
+}
 if (!url) throw new Error("DATABASE_URL sozlanmagan");
 const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
 const sql = postgres(url, { prepare: false, max_pipeline: 1, max: 1, onnotice: () => {}, ssl: local ? false : "require" });

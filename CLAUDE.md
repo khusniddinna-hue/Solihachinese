@@ -17,7 +17,7 @@ Tartib:
 2. O'zgarishni asosiy tarmoqqa qo'shing. Vercel uni o'zi yig'adi va chiqaradi.
 3. Manzil ochilishini va `/api/home` kirishsiz 401 qaytarishini tekshiring.
 
-Boshqa tarmoqlar Vercel'da yig'ilmaydi (`vercel.json` dagi `ignoreCommand`), chunki baza va kalitlar faqat Production uchun kiritilgan. Jadvallarni (`db/schema.sql`) va bo'sh bazaga boshlang'ich darslarni build o'zi yozadi (`vercel-build`).
+Boshqa tarmoqlar uchun Vercel sinov nusxasini (preview) yig'adi, lekin unda ilova ishlamaydi: baza va kalitlar faqat Production uchun kiritilgan. Jadvallarni (`db/schema.sql`) va bo'sh bazaga boshlang'ich darslarni build o'zi yozadi (`vercel-build`).
 
 Ikkinchi yo'l, terminaldan:
 
