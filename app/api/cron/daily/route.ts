@@ -15,7 +15,7 @@ export async function GET(req: Request) {
     from users u
     join lesson_progress p on p.user_id = u.id and p.viewed_at is not null
     join lessons l on l.id = p.lesson_id and l.published
-    join units n on n.id = l.unit_id and n.published
+    join units n on n.id = l.unit_id and n.published and (n.group_id is null or n.group_id = u.group_id)
     join words w on w.lesson_id = l.id
     left join word_progress wp on wp.word_id = w.id and wp.user_id = u.id
     where u.role = 'student' and u.notify and not u.bot_blocked

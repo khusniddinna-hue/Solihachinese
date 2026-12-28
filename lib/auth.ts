@@ -48,7 +48,7 @@ export async function requireUser(req: Request): Promise<User> {
       photo_url = excluded.photo_url, last_seen = now(),
       bot_blocked = users.bot_blocked and not ${!!tg.allows_write_to_pm},
       role = case when excluded.role = 'admin' then 'admin' else users.role end
-    returning id::text, first_name, last_name, username, photo_url, role, xp, streak, best_streak, last_active::text, notify`;
+    returning id::text, first_name, last_name, username, photo_url, role, xp, streak, best_streak, last_active::text, notify, group_id, paid_until`;
   return user;
 }
 

@@ -124,7 +124,7 @@ export default function Editor({ lesson }: { lesson: number }) {
 
       {asking === "announce" && <Sheet onClose={() => setAsking(null)}>
         <h2>O‘quvchilarga xabar yuborilsinmi?</h2>
-        <p className="muted">Bot har bir o‘quvchiga "{l.title}" darsi ochilgani haqida yozadi. Xabar bir marta yuboriladi va uni qaytarib bo‘lmaydi.</p>
+        <p className="muted">Bot shu darsni ocha oladigan o‘quvchilarga "{l.title}" darsi ochilgani haqida yozadi. Xabar bir marta yuboriladi va uni qaytarib bo‘lmaydi.</p>
         <button className="btn" disabled={busy} onClick={announce}>Xabar yuborish</button>
         <button className="btn plain" onClick={() => setAsking(null)}>Hozir emas</button></Sheet>}
 

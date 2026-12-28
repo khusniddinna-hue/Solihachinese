@@ -15,6 +15,10 @@ const tones = {};
 for (const [, name, tone] of readdirSync("public/pinyin").sort().map((f) => f.match(/^(.+)(\d)\.mp3$/)).filter(Boolean)) tones[name] = (tones[name] ?? "") + tone;
 writeFileSync("lib/tones.json", JSON.stringify(tones));
 
+// Sertifikat rasmi uchun shriftlar (app/api/certificates/[code])
+for (const set of ["latin", "latin-ext", "cyrillic"]) for (const weight of [400, 700])
+  cpSync(`node_modules/@fontsource/onest/files/onest-${set}-${weight}-normal.woff`, `public/fonts/onest-${set}-${weight}.woff`);
+
 if (!existsSync(`public/strokes/${SHARDS - 1}.json`)) {
   const dir = "node_modules/hanzi-writer-data";
   const shards = Array.from({ length: SHARDS }, () => ({}));

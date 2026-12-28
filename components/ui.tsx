@@ -9,7 +9,8 @@ export type Route =
   | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" }
   | { name: "deck"; lesson?: number } | { name: "quiz"; lesson: number }
   | { name: "practice"; kind: PracticeKind; lesson?: number; word?: number }
-  | { name: "admin"; tab?: "homework" | "lessons" | "students" | "bot" } | { name: "edit"; lesson: number }
+  | { name: "admin"; tab?: "homework" | "lessons" | "students" | "groups" | "pay" | "bot" } | { name: "edit"; lesson: number }
+  | { name: "pay" } | { name: "group"; id: number }
   | { name: "voice"; lesson?: number | "all" };
 export type Tab = "home" | "words" | "homework" | "rank" | "profile";
 
@@ -154,6 +155,11 @@ export const homeworkTag = {
   accepted: <span className="tag jade">Qabul qilindi</span>,
   revise: <span className="tag red">Tuzatish kerak</span>,
 };
+
+export const som = (n: number) => `${n.toLocaleString("ru-RU")} so‘m`;
+export const dayText = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Tashkent" }).replaceAll("/", ".");
+export const copy = (text: string) => navigator.clipboard.writeText(text).then(() => true, () => false);
 
 export const dateText = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" }).replace("/", ".");

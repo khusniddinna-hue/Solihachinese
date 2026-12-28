@@ -1,3 +1,4 @@
+import { freeLessons, getSettings, hasAccess, inGroup } from "@/lib/access";
 import { HttpError, signFile } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { assertLesson } from "@/lib/lessons";
@@ -11,16 +12,18 @@ export const GET = userRoute(async ({ req, user }) => {
   const lesson = param === null ? null : intParam(param);
   if (lesson !== null) await assertLesson(lesson, user);
   const sql = db();
-  // Hali hech bir dars o‘tilmagan bo‘lsa, birinchi dars so‘zlari beriladi.
+  const settings = await getSettings();
+  // Hali hech bir dars o‘tilmagan bo‘lsa, birinchi dars so‘zlari beriladi (u obunasiz ham ochiq bo‘lsa).
   const mixed = await sql<Word[]>`
     with open as (
-      select l.id, p.viewed_at is not null as viewed, row_number() over (order by u.position, u.id, l.position, l.id) as n
-      from lessons l join units u on u.id = l.unit_id and u.published
+      select l.id, p.viewed_at is not null as viewed, row_number() over (order by u.position, u.id, l.position, l.id) as n,
+        ${hasAccess(user, settings) ? sql`true` : sql`l.id in (${freeLessons(settings)})`} as allowed
+      from lessons l join units u on u.id = l.unit_id and u.published and ${inGroup(user)}
       left join lesson_progress p on p.lesson_id = l.id and p.user_id = ${user.id}
       where l.published and exists (select 1 from words w where w.lesson_id = l.id)
     )
     select w.id, w.hanzi, w.pinyin, w.translation, w.audio from words w join open o on o.id = w.lesson_id
-    where o.viewed or (o.n = 1 and not exists (select 1 from open where viewed))
+    where o.viewed or (o.n = 1 and o.allowed and not exists (select 1 from open where viewed))
     order by random() limit 60`;
   const own = lesson === null ? mixed
     : await sql<Word[]>`select id, hanzi, pinyin, translation, audio from words where lesson_id = ${lesson} order by position, id`;

@@ -47,6 +47,10 @@ Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funks
 - Bot xabarlari: `lib/bot.ts` dagi `notify` (bitta odamga) va `broadcast` (ko'pchilikka, `bot_log` bir xabarni ikki marta yubormaydi). Tugma manzili `/?go=...`, uni `App.tsx` dagi `startRoute` ochadi. Kunlik eslatma: `app/api/cron/daily`, vaqti `vercel.json` da (UTC), `CRON_SECRET` bilan himoyalangan.
 - O'qituvchi ovozi: so'zniki `words.audio` da, ibora va misol gaplarniki `voices` jadvalida, kaliti matn va pinyindan yasaladi (`lib/voice.ts`). Yozuvlar yuklashdan oldin WAV qilinadi (`cleanVoice`), shunda Android'da yozilgani iPhone'da ham eshitiladi.
 - Ball: `xp_log` da `(user_id, ref)` yagona, shuning uchun bir ish uchun ball ikki marta berilmaydi.
+- Darsga ruxsat faqat `lib/access.ts` da hal qilinadi va `assertLesson` (`lib/lessons.ts`) orqali tekshiriladi: guruh bo'limi (`units.group_id`) va pullik rejim. Dars yoki so'z beradigan har bir yangi yo'l shundan foydalansin.
+- Pullik rejim: `settings.paid`, standart holatda o'chiq. Uni egasi Boshqaruv, To'lov, Sozlash bo'limida yoqadi, kod yoki SQL bilan yoqmang. Obuna muddati `users.paid_until`, uni faqat `lib/payments.ts` dagi `settle` / `refund` o'zgartiradi.
+- `/api/click` va `/api/payme` ga to'lov tizimlarining o'zi murojaat qiladi (`userRoute` emas, o'z imzosi bor). Buyurtma raqami `payments.id`.
+- Taklif havolasi: `t.me/BOT?start=KOD`, bot uni ilovaga `?invite=KOD` qilib uzatadi (`r` do'st, `g` guruh). Buning uchun bot ulangan bo'lishi kerak.
 - Fayllar Supabase Storage'dagi yopiq `uploads` bucket'ida; `SUPABASE_URL` bo'lmasa `.uploads/` papkasida.
 
 ## Kompyuterda ishga tushirish
@@ -55,4 +59,4 @@ Postgres kerak: `DATABASE_URL=... npm run db`, keyin `DATABASE_URL=... TELEGRAM_
 
 ## Keyingi reja
 
-Pullik rejim: Click, Payme va kartaga o'tkazib chek yuborish.
+Click va Payme: egasi shartnoma tuzgach, kalitlarni Vercel'ga kiritish (`.env.example`), ularning sinov muhitida tekshirish, keyin Boshqaruvda yoqish. Kod rasmiy hujjat sahifalariga kirmasdan yozilgan, shuning uchun sinovsiz yoqmang. Fiskal chek (MXIK kodi) ma'lumotlari hali yuborilmaydi.

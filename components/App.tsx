@@ -1,13 +1,15 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useApi } from "@/lib/client";
+import { api, useApi } from "@/lib/client";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home } from "@/lib/types";
 import Admin from "./Admin";
+import { GroupScreen } from "./AdminGroups";
 import Deck from "./Deck";
 import Editor from "./Editor";
 import { Icon, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
+import Pay from "./Pay";
 import Practice from "./Practice";
 import Quiz from "./Quiz";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
@@ -23,6 +25,8 @@ function startRoute(): Route[] {
   const [page, id] = (new URLSearchParams(window.location.search).get("go") ?? "").split("-");
   if (page === "takrorlash") return [{ name: "deck" }];
   if (page === "tekshirish") return [{ name: "admin", tab: "homework" }];
+  if (page === "tolov") return [{ name: "admin", tab: "pay" }];
+  if (page === "obuna") return [{ name: "pay" }];
   if (page === "lesson" && Number(id)) return [{ name: "lesson", id: Number(id) }];
   if (page === "homework" && Number(id)) return [{ name: "lesson", id: Number(id), tab: "homework" }];
   return [];
@@ -92,15 +96,31 @@ function Shell() {
     if (!stack.length) reload();
   }, [stack.length, reload]);
 
+  // Do‘st yoki guruh havolasi bilan kirgan bo‘lsa (?invite=KOD), bir marta serverga aytiladi.
+  const ready = !!home;
+  useEffect(() => {
+    if (!ready) return;
+    const code = new URLSearchParams(location.search).get("invite") ?? tg()?.initDataUnsafe?.start_param;
+    if (!code || !/^[rg]\w{1,40}$/.test(code) || sessionStorage.getItem("invite") === code) return;
+    sessionStorage.setItem("invite", code);
+    api<{ message: string }>("invite", { body: { code } }).then((r) => { if (r.message) { actions.toast(r.message); reload(); } }, (e) => actions.toast(e.message));
+  }, [ready, actions, reload]);
+
   if (!home) return <div className="shell"><main className="screen"><Loading error={error} retry={reload} /></main></div>;
-  const route = stack.at(-1);
+  // Obunasiz yopiq dars o‘rniga to‘lov sahifasi ochiladi (bot xabaridagi tugma bilan kirganda ham).
+  const isLocked = (r: Route) => {
+    const id = r.name === "lesson" ? r.id : "lesson" in r ? r.lesson : undefined;
+    return home.units.some((u) => u.lessons.some((l) => l.id === id && l.locked));
+  };
+  const top = stack.at(-1);
+  const route: Route | undefined = top && isLocked(top) ? { name: "pay" } : top;
+  const inAdmin = stack.some((r) => ["admin", "edit", "voice"].includes(r.name));
   // Kompyuterda menyu ichki sahifalarda ham ko‘rinadi: saqlanmagan o‘zgarish bo‘lsa, avval so‘raladi.
   const leave = async (then: () => void) => {
     if (guardRef.current && !(await guardRef.current())) return;
     guardRef.current = null;
     then();
   };
-  const teaching = !!route && ["admin", "edit", "voice"].includes(route.name);
   const pendingFixes = home.units.flatMap((u) => u.lessons).filter((l) => l.homework_status === "revise").length;
 
   return (
@@ -112,6 +132,8 @@ function Shell() {
           {route.name === "quiz" && <Quiz lesson={route.lesson} />}
           {route.name === "practice" && <Practice kind={route.kind} lesson={route.lesson} word={route.word} />}
           {route.name === "admin" && <Admin initial={route.tab} />}
+          {route.name === "group" && <GroupScreen id={route.id} />}
+          {route.name === "pay" && <Pay />}
           {route.name === "voice" && <Voice pick={route.lesson} />}
           {route.name === "edit" && <Editor lesson={route.lesson} />}
         </main>
@@ -130,12 +152,12 @@ function Shell() {
           {TABS.map(([id, icon, label]) => {
             const count = id === "words" ? home.due : id === "homework" ? pendingFixes : 0;
             return (
-              <button key={id} aria-current={tab === id && !teaching ? "page" : undefined} onClick={() => leave(() => actions.setTab(id))}>
+              <button key={id} aria-current={tab === id && !inAdmin ? "page" : undefined} onClick={() => leave(() => actions.setTab(id))}>
                 <Icon name={icon} />{label}{count > 0 && <span className="badge">{Math.min(count, 99)}</span>}
               </button>
             );
           })}
-          {home.user.role === "admin" && <button className="desk" aria-current={teaching ? "page" : undefined}
+          {home.user.role === "admin" && <button className="desk" aria-current={inAdmin ? "page" : undefined}
             onClick={() => route?.name !== "admin" && leave(() => { setStack([{ name: "admin" }]); scroll.current = [0]; window.scrollTo(0, 0); })}><Icon name="settings" />Boshqaruv</button>}
         </div>
         <div className="side-foot desk"><span><Icon name="flame" size={18} />{home.user.streak} kun</span><span><Icon name="star" size={18} />{home.user.xp} ball</span><FullscreenButton /></div>
