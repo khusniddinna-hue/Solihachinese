@@ -1,8 +1,9 @@
 type WebApp = {
-  initData: string; colorScheme: "light" | "dark"; version: string;
+  initData: string; colorScheme: "light" | "dark"; version: string; platform: string;
   ready(): void; expand(): void; isVersionAtLeast(v: string): boolean;
   setHeaderColor(c: string): void; setBackgroundColor(c: string): void; disableVerticalSwipes(): void;
-  onEvent(e: string, cb: () => void): void; offEvent(e: string, cb: () => void): void;
+  isFullscreen?: boolean; requestFullscreen(): void; exitFullscreen(): void;
+  onEvent(e: string, cb: (data?: { error?: string }) => void): void; offEvent(e: string, cb: (data?: { error?: string }) => void): void;
   openLink(url: string): void;
   enableClosingConfirmation(): void; disableClosingConfirmation(): void;
   BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };

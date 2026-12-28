@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useApi } from "@/lib/client";
 import type { LessonCard, SubmissionStatus } from "@/lib/types";
 import { Icon, Lattice } from "./icons";
-import { Avatar, Empty, homeworkTag, Loading, Segmented, Tian, useApp } from "./ui";
+import { Avatar, Empty, FullscreenButton, homeworkTag, Loading, Segmented, Tian, useApp } from "./ui";
 
 const DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
 
@@ -16,6 +16,7 @@ export function HomeTab() {
     <>
       <div className="hero">
         <Lattice />
+        <FullscreenButton />
         <h1 style={{ position: "relative" }}>Salom, {home.user.first_name}!</h1>
         <div className="hero-stats num">
           <span><Icon name="flame" size={20} />{home.user.streak} kun ketma-ket</span>

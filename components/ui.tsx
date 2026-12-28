@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/speech";
-import { haptic } from "@/lib/telegram";
+import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home } from "@/lib/types";
 import { Icon } from "./icons";
 
@@ -48,6 +48,28 @@ export function Sound({ word, size = 22 }: { word: { hanzi: string; pinyin: stri
   );
 }
 
+/** Kompyuterdagi Telegram ilovani kichik oynada ochadi. Telefonda oyna shundoq ham to‘liq, tugma kerak emas. */
+export function FullscreenButton() {
+  const { toast } = useApp();
+  const app = tg();
+  const [full, setFull] = useState(!!app?.isFullscreen);
+  useEffect(() => {
+    if (!app) return;
+    const changed = () => setFull(!!app.isFullscreen);
+    const failed = (e?: { error?: string }) => { if (e?.error !== "ALREADY_FULLSCREEN") toast("Bu Telegram to‘liq ekranni qo‘llamaydi."); };
+    app.onEvent("fullscreenChanged", changed);
+    app.onEvent("fullscreenFailed", failed);
+    return () => { app.offEvent("fullscreenChanged", changed); app.offEvent("fullscreenFailed", failed); };
+  }, [app, toast]);
+  if (!app || ["android", "android_x", "ios"].includes(app.platform)) return null;
+  const toggle = () => {
+    if (!supports("8.0")) return toast("To‘liq ekran uchun Telegram’ni yangilang.");
+    if (full) app.exitFullscreen(); else app.requestFullscreen();
+  };
+  const label = full ? "Kichik oynaga qaytish" : "To‘liq ekran";
+  return <button className="icon-btn full-btn" aria-label={label} title={label} onClick={toggle}><Icon name={full ? "shrink" : "expand"} /></button>;
+}
+
 export function Header({ title, children }: { title: string; children?: React.ReactNode }) {
   const { pop } = useApp();
   return (
@@ -55,6 +77,7 @@ export function Header({ title, children }: { title: string; children?: React.Re
       <button className="icon-btn" aria-label="Orqaga" onClick={pop}><Icon name="back" /></button>
       <h2 className="grow clip">{title}</h2>
       {children}
+      <FullscreenButton />
     </header>
   );
 }
