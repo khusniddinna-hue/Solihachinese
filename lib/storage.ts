@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { HttpError } from "./auth";
 
-// Vaqtinchalik: SUPABASE_URL bo‘lmasa (kompyuterda sinash) fayllar .uploads/ ga yoziladi.
+// Fayllarga faqat x-app-key bilan ruxsat beriladi (db/supabase.sql). SUPABASE_URL bo‘lmasa (kompyuterda sinash) fayllar .uploads/ ga yoziladi.
 const BUCKET = "uploads";
 const LOCAL = path.join(process.cwd(), ".uploads");
 const MAX_BYTES = 4 * 1024 * 1024; // Vercel so‘rov hajmi cheklovi 4.5 MB
@@ -14,7 +14,7 @@ const EXT: Record<string, string> = {
 
 const supabase = () =>
   process.env.SUPABASE_URL
-    ? { url: `${process.env.SUPABASE_URL}/storage/v1`, headers: { apikey: process.env.SUPABASE_SECRET_KEY!, Authorization: `Bearer ${process.env.SUPABASE_SECRET_KEY}` } }
+    ? { url: `${process.env.SUPABASE_URL}/storage/v1`, headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY!, "x-app-key": process.env.SUPABASE_FILES_KEY! } }
     : null;
 
 export async function saveFile(folder: string, file: File) {

@@ -14,9 +14,15 @@ npx vercel link --yes --project solihachinese --token "$VERCEL_TOKEN"   # faqat 
 npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"
 ```
 
-Tartib: `npx tsc --noEmit` va `npm run build` xatosiz o'tsin, `db/schema.sql` o'zgargan bo'lsa avval `npm run db`, keyin deploy, so'ng manzilni ochib tekshirish.
+Tartib: `npx tsc --noEmit` va `npm run build` xatosiz o'tsin, keyin deploy, so'ng manzilni ochib tekshirish. Jadvallarni (`db/schema.sql`) va bo'sh bazaga boshlang'ich darslarni Vercel'dagi build o'zi yozadi (`vercel-build`).
 
-Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funksiyalar `fra1` hududida, Supabase ham Frankfurtda (`eu-central-1`) bo'lishi kerak.
+Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funksiyalar `dub1` hududida, chunki Supabase bazasi Irlandiyada (`eu-west-1`).
+
+### Birinchi sozlash (bir marta)
+
+- Supabase loyihasi: `nbddycnsnmyouehqykht` (`https://nbddycnsnmyouehqykht.supabase.co`). `db/supabase.sql` unga qo'llangan: `app` roli (hali parolsiz, kira olmaydi), `uploads` bucket va uning himoyasi.
+- `node scripts/secrets.mjs <yangi-fayl>` parol va fayl kalitini yaratadi. Ekranga faqat xeshli SQL chiqadi: uni Supabase'da bajaring. Haqiqiy qiymatlar faylda: ularni `npx vercel env add` bilan Production'ga kiriting. Qiymatlarni ekranga chiqarmang va commit qilmang.
+- `DATABASE_URL`: `postgresql://app.nbddycnsnmyouehqykht:PAROL@POOLER_HOST:6543/postgres`. `POOLER_HOST` Supabase'dagi **Connect, Transaction pooler** oynasida ko'rinadi (`aws-N-eu-west-1.pooler.supabase.com`, N ni taxmin qilib bo'lmaydi).
 
 ## Tuzilishi
 

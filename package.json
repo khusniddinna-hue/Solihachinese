@@ -9,7 +9,8 @@
     "assets": "node scripts/assets.mjs",
     "predev": "npm run assets",
     "prebuild": "npm run assets",
-    "db": "node db/apply.mjs"
+    "db": "node db/apply.mjs",
+    "vercel-build": "node db/apply.mjs && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^6.0.1",

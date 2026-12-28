@@ -1,7 +1,7 @@
 // Bazani tayyorlaydi: jadvallar + (baza bo'sh bo'lsa) boshlang'ich darslar.
-//   DATABASE_URL=postgres://...          npm run db   -> to'g'ridan-to'g'ri ulanadi
-//   SUPABASE_PROJECT_REF=abc... npm run db            -> Supabase Management API orqali (kalitni proksi qo'shadi)
+// Vercel'da har deploy paytida o'zi ishlaydi (package.json: vercel-build). Qo'lda: DATABASE_URL=... npm run db
 import { readFileSync } from "node:fs";
+import postgres from "postgres";
 import { units } from "./content.mjs";
 
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
@@ -41,32 +41,14 @@ function seedSql() {
   return `begin;\n${out.join("\n")}\ncommit;`;
 }
 
-async function connect() {
-  if (process.env.DATABASE_URL) {
-    const { default: postgres } = await import("postgres");
-    const sql = postgres(process.env.DATABASE_URL, { prepare: false, max: 1, onnotice: () => {} });
-    return { run: (text) => sql.unsafe(text), end: () => sql.end() };
-  }
-  const ref = process.env.SUPABASE_PROJECT_REF;
-  if (!ref) throw new Error("DATABASE_URL yoki SUPABASE_PROJECT_REF kerak");
-  return {
-    end: async () => {},
-    run: async (query) => {
-      const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
-        method: "POST", body: JSON.stringify({ query }),
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN ?? "proxy"}` },
-      });
-      if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
-      return res.json();
-    },
-  };
-}
-
-const conn = await connect();
-await conn.run(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
-const [{ n }] = await conn.run("select count(*)::int as n from units");
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error("DATABASE_URL sozlanmagan");
+const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
+const sql = postgres(url, { prepare: false, max_pipeline: 1, max: 1, onnotice: () => {}, ssl: local ? false : "require" });
+await sql.unsafe(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+const [{ n }] = await sql.unsafe("select count(*)::int as n from units");
 if (n === 0) {
-  await conn.run(seedSql());
+  await sql.unsafe(seedSql());
   console.log("Jadvallar va boshlang'ich darslar tayyor.");
 } else console.log("Jadvallar yangilandi. Darslar bor, ularga tegilmadi.");
-await conn.end();
+await sql.end();
