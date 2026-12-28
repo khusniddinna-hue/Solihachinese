@@ -1,0 +1,31 @@
+{
+  "name": "solihachinese",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "assets": "node scripts/assets.mjs",
+    "predev": "npm run assets",
+    "prebuild": "npm run assets",
+    "db": "node db/apply.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/onest": "^6.0.1",
+    "@hanzikite/pinyin-mp3": "^1.0.0",
+    "hanzi-writer": "^3.7.3",
+    "hanzi-writer-data": "^2.0.1",
+    "lxgw-wenkai-webfont": "^1.7.0",
+    "next": "16.5.3",
+    "postgres": "^4.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

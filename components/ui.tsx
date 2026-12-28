@@ -1,0 +1,120 @@
+"use client";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { speak } from "@/lib/speech";
+import { haptic } from "@/lib/telegram";
+import type { Home } from "@/lib/types";
+import { Icon } from "./icons";
+
+export type Route =
+  | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" }
+  | { name: "deck"; lesson?: number } | { name: "quiz"; lesson: number }
+  | { name: "admin"; tab?: "homework" | "lessons" | "students" | "bot" } | { name: "edit"; lesson: number };
+export type Tab = "home" | "words" | "homework" | "rank" | "profile";
+
+type AppState = {
+  home: Home; refresh(): Promise<void>; push(r: Route): void; pop(): void; setTab(t: Tab): void;
+  toast(text: string): void; guard(fn: (() => Promise<boolean>) | null): void;
+};
+export const AppContext = createContext<AppState>(null!);
+export const useApp = () => useContext(AppContext);
+
+/** Tugma bosilganda so‘rov yuboradi; xato bo‘lsa ko‘rsatadi, takroriy bosishni to‘sadi. */
+export function useAction() {
+  const { toast } = useApp();
+  const [busy, setBusy] = useState(false);
+  const run = async (fn: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    try { await fn(); } catch (e) { haptic.error(); toast((e as Error).message); } finally { setBusy(false); }
+  };
+  return { busy, run };
+}
+
+export function Tian({ children, size = 52, sealed }: { children: React.ReactNode; size?: number; sealed?: boolean }) {
+  return <span className={`tian${sealed ? " sealed" : ""}`} style={{ "--s": `${size}px` } as React.CSSProperties}><span>{children}</span></span>;
+}
+
+export function Squares({ text, max = 104 }: { text: string; max?: number }) {
+  const chars = [...text];
+  const size = Math.min(max, Math.floor(290 / Math.min(chars.length, 4)) - 6);
+  return <div className="squares">{chars.map((c, i) => <Tian key={i} size={size}>{c}</Tian>)}</div>;
+}
+
+export function Sound({ word, size = 22 }: { word: { hanzi: string; pinyin: string; audio?: string | null }; size?: number }) {
+  return (
+    <button type="button" className="icon-btn" aria-label={`${word.pinyin} talaffuzini eshitish`} onClick={(e) => { e.stopPropagation(); speak(word); }}>
+      <Icon name="sound" size={size} />
+    </button>
+  );
+}
+
+export function Header({ title, children }: { title: string; children?: React.ReactNode }) {
+  const { pop } = useApp();
+  return (
+    <header className="head" style={{ marginLeft: -10 }}>
+      <button className="icon-btn" aria-label="Orqaga" onClick={pop}><Icon name="back" /></button>
+      <h2 className="grow clip">{title}</h2>
+      {children}
+    </header>
+  );
+}
+
+export function Avatar({ user, size = 44 }: { user: { first_name: string; photo_url: string | null }; size?: number }) {
+  const [broken, setBroken] = useState(false);
+  const style = { "--s": `${size}px` } as React.CSSProperties;
+  return user.photo_url && !broken
+    ? <img className="avatar" style={style} src={user.photo_url} alt="" onError={() => setBroken(true)} />
+    : <span className="avatar" style={style}>{[...user.first_name][0] ?? "?"}</span>;
+}
+
+export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: [NoInfer<T>, string][]; onChange(v: NoInfer<T>): void }) {
+  return (
+    <div className="seg" role="tablist">
+      {options.map(([v, label]) => (
+        <button key={v} role="tab" aria-selected={v === value} onClick={() => { haptic.tap(); onChange(v); }}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+export function Loading({ error, retry }: { error?: string; retry?: () => void }) {
+  if (error) return (
+    <div className="empty"><h2>Yuklab bo‘lmadi</h2><p>{error}</p>{retry && <button className="btn s" onClick={retry}>Qayta urinish</button>}</div>
+  );
+  return <><div className="skel" style={{ height: 120 }} /><div className="skel" style={{ height: 72 }} /><div className="skel" style={{ height: 220 }} /></>;
+}
+
+export function Empty({ glyph, title, text, children }: { glyph: string; title: string; text: string; children?: React.ReactNode }) {
+  return <div className="empty"><Tian size={76}>{glyph}</Tian><h2>{title}</h2><p>{text}</p>{children}</div>;
+}
+
+export function Sheet({ onClose, children }: { onClose(): void; children: React.ReactNode }) {
+  const { guard } = useApp();
+  const close = useRef(onClose);
+  close.current = onClose;
+  // Telegram "orqaga" tugmasi avval oynachani yopadi
+  useEffect(() => {
+    guard(async () => { close.current(); return false; });
+    return () => guard(null);
+  }, [guard]);
+  return <div className="sheet-bg" onClick={onClose}><div className="sheet" role="dialog" aria-modal onClick={(e) => e.stopPropagation()}>{children}</div></div>;
+}
+
+export function Files({ files }: { files: { url: string; type: string }[] }) {
+  const images = files.filter((f) => f.type.startsWith("image/"));
+  return (
+    <>
+      {images.length > 0 && <div className="thumbs">{images.map((f) => <a key={f.url} href={f.url} target="_blank" rel="noreferrer"><img src={f.url} alt="Vazifa rasmi" /></a>)}</div>}
+      {files.filter((f) => f.type.startsWith("audio/")).map((f) => <audio key={f.url} controls preload="metadata" src={f.url} />)}
+    </>
+  );
+}
+
+export const homeworkTag = {
+  pending: <span className="tag gold">Tekshirilmoqda</span>,
+  accepted: <span className="tag jade">Qabul qilindi</span>,
+  revise: <span className="tag red">Tuzatish kerak</span>,
+};
+
+export const dateText = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" }).replace("/", ".");
