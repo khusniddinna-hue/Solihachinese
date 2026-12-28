@@ -1,19 +1,21 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic, tg } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
 import Homework from "./Homework";
 import { Icon } from "./icons";
+import { PracticeTiles } from "./Practice";
 import Strokes from "./Strokes";
 import { Header, Loading, Segmented, Sheet, Sound, Tian, useAction, useApp } from "./ui";
 
 type Part = "lesson" | "words" | "quiz" | "homework";
 
-export default function LessonScreen({ id, initial = "lesson" }: { id: number; initial?: Part }) {
+export default function LessonScreen({ id, initial = "lesson", onPart }: { id: number; initial?: Part; onPart(p: Part): void }) {
   const { push, toast, refresh } = useApp();
   const { data: l, error, reload } = useApi<Lesson>(`lessons/${id}`);
   const [part, setPart] = useState<Part>(initial);
+  useEffect(() => onPart(part));
   const { busy, run } = useAction();
   if (!l) return <><Header title="" /><Loading error={error} retry={reload} /></>;
 
@@ -44,10 +46,10 @@ export default function LessonScreen({ id, initial = "lesson" }: { id: number; i
             {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
           </button>
         </div>
-        {l.words.length > 0 && <aside className="split-side desk"><h2>Dars so‘zlari</h2><WordList words={l.words} onPractice={() => push({ name: "deck", lesson: id })} /></aside>}
+        {l.words.length > 0 && <aside className="split-side desk"><h2>Dars so‘zlari</h2><WordList lesson={id} words={l.words} onPractice={() => push({ name: "deck", lesson: id })} /></aside>}
       </div>}
 
-      {part === "words" && <WordList words={l.words} onPractice={() => push({ name: "deck", lesson: id })} />}
+      {part === "words" && <WordList lesson={id} words={l.words} onPractice={() => push({ name: "deck", lesson: id })} />}
 
       {part === "quiz" && <section className="card col" style={{ alignItems: "center", textAlign: "center", padding: "32px 20px", gap: 16 }}>
         <Tian size={88} sealed={l.completed}>{l.completed ? "好" : "考"}</Tian>
@@ -62,11 +64,13 @@ export default function LessonScreen({ id, initial = "lesson" }: { id: number; i
   );
 }
 
-export function WordList({ words, onPractice }: { words: Word[]; onPractice(): void }) {
+export function WordList({ lesson, words, onPractice }: { lesson: number; words: Word[]; onPractice(): void }) {
+  const { push } = useApp();
   const [open, setOpen] = useState<Word | null>(null);
   return (
     <>
       <button className="btn" onClick={onPractice}><Icon name="cards" size={20} />Kartochkalar bilan yodlash</button>
+      <PracticeTiles lesson={lesson} />
       <div className="list words">
         {words.map((w) => (
           <div className="item" key={w.id} style={{ paddingRight: 6 }}>
@@ -79,7 +83,12 @@ export function WordList({ words, onPractice }: { words: Word[]; onPractice(): v
           </div>
         ))}
       </div>
-      {open && <Sheet onClose={() => setOpen(null)}><WordDetail word={open} /><button className="btn plain" onClick={() => setOpen(null)}>Yopish</button></Sheet>}
+      {open && <Sheet onClose={() => setOpen(null)}><WordDetail word={open} />
+        <div className="row">
+          <button className="btn soft" onClick={() => push({ name: "practice", kind: "write", lesson, word: open.id })}><Icon name="pen" size={20} />Yozish</button>
+          <button className="btn soft" onClick={() => push({ name: "practice", kind: "speak", lesson, word: open.id })}><Icon name="mic" size={20} />Aytish</button>
+        </div>
+        <button className="btn plain" onClick={() => setOpen(null)}>Yopish</button></Sheet>}
     </>
   );
 }

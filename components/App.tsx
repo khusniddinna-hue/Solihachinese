@@ -8,6 +8,7 @@ import Deck from "./Deck";
 import Editor from "./Editor";
 import { Icon, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
+import Practice from "./Practice";
 import Quiz from "./Quiz";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
 import { AppContext, FullscreenButton, Loading, Tian, type Route, type Tab } from "./ui";
@@ -93,10 +94,11 @@ function Shell() {
   return (
     <AppContext value={{ home, ...actions }}><div className="shell">
       {route ? (
-        <main className={`screen sub r-${route.name}`} key={stack.length + JSON.stringify(route)}>
-          {route.name === "lesson" && <LessonScreen id={route.id} initial={route.tab} />}
+        <main className={`screen sub r-${route.name}`} key={stack.length + JSON.stringify({ ...route, tab: "" })}>
+          {route.name === "lesson" && <LessonScreen id={route.id} initial={route.tab} onPart={(p) => { route.tab = p; /* mashqdan qaytganda shu bo‘lim ochiladi */ }} />}
           {route.name === "deck" && <Deck lesson={route.lesson} />}
           {route.name === "quiz" && <Quiz lesson={route.lesson} />}
+          {route.name === "practice" && <Practice kind={route.kind} lesson={route.lesson} word={route.word} />}
           {route.name === "admin" && <Admin initial={route.tab} />}
           {route.name === "edit" && <Editor lesson={route.lesson} />}
         </main>

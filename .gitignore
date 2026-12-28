@@ -44,5 +44,6 @@ next-env.d.ts
 /public/pinyin/
 /public/strokes/
 /lib/syllables.json
+/lib/tones.json
 /.uploads/
 !.env.example
