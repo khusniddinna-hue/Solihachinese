@@ -9,18 +9,30 @@ Xitoy tili o'quvchilari uchun Telegram mini app. Egasi dasturchi emas: javoblarn
 
 ## Deploy (production)
 
+Vercel loyihasi shu GitHub repozitoriysiga ulangan. Production tarmog'i: `claude/project-thread-0uy68s` (repozitoriyning asosiy tarmog'i). **Unga tushgan har bir commit darhol o'quvchilar ko'radigan ilovaga chiqadi**, shuning uchun boshqa tarmoqda ishlang va asosiy tarmoqqa faqat egasi rozi bo'lgach qo'shing.
+
+Tartib:
+
+1. `npm run build`, keyin `npx tsc --noEmit` xatosiz o'tsin (tsc uchun kerakli fayllarni build yaratadi).
+2. O'zgarishni asosiy tarmoqqa qo'shing. Vercel uni o'zi yig'adi va chiqaradi.
+3. Manzil ochilishini va `/api/home` kirishsiz 401 qaytarishini tekshiring.
+
+Boshqa tarmoqlar Vercel'da yig'ilmaydi (`vercel.json` dagi `ignoreCommand`), chunki baza va kalitlar faqat Production uchun kiritilgan. Jadvallarni (`db/schema.sql`) va bo'sh bazaga boshlang'ich darslarni build o'zi yozadi (`vercel-build`).
+
+Ikkinchi yo'l, terminaldan:
+
 ```bash
 npx vercel link --yes --project solihachinese --token "$VERCEL_TOKEN"   # faqat birinchi marta (.vercel/ yo'q bo'lsa)
 npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"
 ```
 
-Tartib: `npx tsc --noEmit` va `npm run build` xatosiz o'tsin, keyin deploy, so'ng manzilni ochib tekshirish. Jadvallarni (`db/schema.sql`) va bo'sh bazaga boshlang'ich darslarni Vercel'dagi build o'zi yozadi (`vercel-build`).
+Claude'ning bulut muhitidan bu buyruqni Vercel'ning robotlardan himoyasi to'xtatadi ("This request requires a challenge to be completed"). Uni chetlab o'tishga urinmang, GitHub orqali chiqaring.
 
 Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funksiyalar `dub1` hududida, chunki Supabase bazasi Irlandiyada (`eu-west-1`).
 
 ### Birinchi sozlash (bir marta)
 
-- Supabase loyihasi: `nbddycnsnmyouehqykht` (`https://nbddycnsnmyouehqykht.supabase.co`). `db/supabase.sql` unga qo'llangan: `app` roli (hali parolsiz, kira olmaydi), `uploads` bucket va uning himoyasi.
+- Supabase loyihasi: `nbddycnsnmyouehqykht` (`https://nbddycnsnmyouehqykht.supabase.co`). `db/supabase.sql` unga qo'llangan: `app` roli (paroli o'rnatilgan, faqat Vercel'dagi `DATABASE_URL` da), `uploads` bucket va uning himoyasi.
 - `node scripts/secrets.mjs <yangi-fayl>` parol va fayl kalitini yaratadi. Ekranga faqat xeshli SQL chiqadi: uni Supabase'da bajaring. Haqiqiy qiymatlar faylda: ularni `npx vercel env add` bilan Production'ga kiriting. Qiymatlarni ekranga chiqarmang va commit qilmang.
 - `DATABASE_URL`: `postgresql://app.nbddycnsnmyouehqykht:PAROL@POOLER_HOST:6543/postgres`. `POOLER_HOST` Supabase'dagi **Connect, Transaction pooler** oynasida ko'rinadi (`aws-N-eu-west-1.pooler.supabase.com`, N ni taxmin qilib bo'lmaydi).
 
