@@ -21,5 +21,5 @@ export const POST = adminRoute(async ({ req, params }) => {
   const [p] = await db()`update payments set status = 'rejected', feedback = ${feedback}, closed_at = now()
     where id = ${id} and method = 'card' and status = 'pending' returning user_id::text`;
   if (!p) throw gone();
-  await notify(p.user_id, `To‘lov chekingiz tasdiqlanmadi:\n\n${feedback}\n\nIlovadan chekni qayta yuborishingiz mumkin.`);
+  await notify(p.user_id, `To‘lov chekingiz tasdiqlanmadi:\n\n${feedback}\n\nIlovadan chekni qayta yuborishingiz mumkin.`, { button: "Chekni qayta yuborish", go: "obuna" });
 });

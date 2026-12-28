@@ -104,6 +104,32 @@ create table if not exists submissions (
 );
 create index if not exists submissions_status on submissions (status, submitted_at);
 
+-- Bot xabarlari
+alter table users add column if not exists notify boolean not null default true;
+alter table users add column if not exists bot_blocked boolean not null default false;
+do $$ begin
+  if not exists (select 1 from information_schema.columns
+    where table_schema = current_schema() and table_name = 'lessons' and column_name = 'announced') then
+    alter table lessons add column announced boolean not null default false;
+    update lessons set announced = published; -- eski darslar haqida xabar yuborilmaydi
+  end if;
+end $$;
+
+-- Ommaviy xabarlar: bitta xabar (ref) bir odamga faqat bir marta boradi.
+create table if not exists bot_log (
+  user_id bigint not null references users(id) on delete cascade,
+  ref text not null,
+  sent_at timestamptz not null default now(),
+  primary key (user_id, ref)
+);
+
+-- Ibora va misollarning o'qituvchi yozgan ovozi. key: lib/voice.ts dagi voiceKey (iyeroglif + pinyin).
+create table if not exists voices (
+  key text primary key,
+  audio text not null,
+  created_at timestamptz not null default now()
+);
+
 -- Supabase'ning ochiq API'sidan himoya: jadvallarga faqat server ulanadi.
 alter table users enable row level security;
 alter table units enable row level security;
@@ -114,6 +140,8 @@ alter table lesson_progress enable row level security;
 alter table word_progress enable row level security;
 alter table xp_log enable row level security;
 alter table submissions enable row level security;
+alter table bot_log enable row level security;
+alter table voices enable row level security;
 
 -- Guruhlar. group_id bo'sh bo'lsa, bo'lim hammaga ko'rinadi.
 create table if not exists groups (

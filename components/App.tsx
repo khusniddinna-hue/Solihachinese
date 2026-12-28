@@ -13,11 +13,24 @@ import Pay from "./Pay";
 import Practice from "./Practice";
 import Quiz from "./Quiz";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
+import Voice from "./Voice";
 import { AppContext, FullscreenButton, Loading, Tian, type Route, type Tab } from "./ui";
 
 const TABS: [Tab, IconName, string][] = [
   ["home", "book", "Darslar"], ["words", "cards", "So‘zlar"], ["homework", "pen", "Vazifalar"], ["rank", "trophy", "Reyting"], ["profile", "user", "Profil"],
 ];
+
+/** Bot xabaridagi tugma ilovani kerakli sahifada ochadi: /?go=lesson-12 */
+function startRoute(): Route[] {
+  const [page, id] = (new URLSearchParams(window.location.search).get("go") ?? "").split("-");
+  if (page === "takrorlash") return [{ name: "deck" }];
+  if (page === "tekshirish") return [{ name: "admin", tab: "homework" }];
+  if (page === "tolov") return [{ name: "admin", tab: "pay" }];
+  if (page === "obuna") return [{ name: "pay" }];
+  if (page === "lesson" && Number(id)) return [{ name: "lesson", id: Number(id) }];
+  if (page === "homework" && Number(id)) return [{ name: "lesson", id: Number(id), tab: "homework" }];
+  return [];
+}
 
 export default function App() {
   const [inside, setInside] = useState<boolean | null>(null);
@@ -51,14 +64,11 @@ export default function App() {
 function Shell() {
   const { data: home, error, reload } = useApi<Home>("home");
   const [tab, setTabState] = useState<Tab>("home");
-  const [stack, setStack] = useState<Route[]>([]);
+  const [stack, setStack] = useState<Route[]>(startRoute);
   const [message, setMessage] = useState("");
   const guardRef = useRef<(() => Promise<boolean>) | null>(null);
   const scroll = useRef<number[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  const homeRef = useRef(home);
-  homeRef.current = home;
 
   const pop = useCallback(async () => {
     if (guardRef.current && !(await guardRef.current())) return;
@@ -69,12 +79,7 @@ function Shell() {
   }, []);
   const actions = useMemo(() => ({
     pop, refresh: reload,
-    push(r: Route) {
-      // Obunasiz yopiq dars o‘rniga to‘lov sahifasi ochiladi.
-      const id = "lesson" in r ? r.lesson : r.name === "lesson" ? r.id : undefined;
-      if (id && homeRef.current?.units.some((u) => u.lessons.some((l) => l.id === id && l.locked))) r = { name: "pay" };
-      scroll.current.push(window.scrollY); setStack((s) => [...s, r]); window.scrollTo(0, 0);
-    },
+    push(r: Route) { scroll.current.push(window.scrollY); setStack((s) => [...s, r]); window.scrollTo(0, 0); },
     setTab(t: Tab) { haptic.tap(); setTabState(t); setStack([]); scroll.current = []; window.scrollTo(0, 0); },
     toast(text: string) { setMessage(text); clearTimeout(timer.current); timer.current = setTimeout(() => setMessage(""), 3200); },
     guard(fn: (() => Promise<boolean>) | null) { guardRef.current = fn; },
@@ -102,8 +107,14 @@ function Shell() {
   }, [ready, actions, reload]);
 
   if (!home) return <div className="shell"><main className="screen"><Loading error={error} retry={reload} /></main></div>;
-  const route = stack.at(-1);
-  const inAdmin = stack.some((r) => r.name === "admin");
+  // Obunasiz yopiq dars o‘rniga to‘lov sahifasi ochiladi (bot xabaridagi tugma bilan kirganda ham).
+  const isLocked = (r: Route) => {
+    const id = r.name === "lesson" ? r.id : "lesson" in r ? r.lesson : undefined;
+    return home.units.some((u) => u.lessons.some((l) => l.id === id && l.locked));
+  };
+  const top = stack.at(-1);
+  const route: Route | undefined = top && isLocked(top) ? { name: "pay" } : top;
+  const inAdmin = stack.some((r) => ["admin", "edit", "voice"].includes(r.name));
   // Kompyuterda menyu ichki sahifalarda ham ko‘rinadi: saqlanmagan o‘zgarish bo‘lsa, avval so‘raladi.
   const leave = async (then: () => void) => {
     if (guardRef.current && !(await guardRef.current())) return;
@@ -115,7 +126,7 @@ function Shell() {
   return (
     <AppContext value={{ home, ...actions }}><div className="shell">
       {route ? (
-        <main className={`screen sub r-${route.name}`} key={stack.length + JSON.stringify({ ...route, tab: "" })}>
+        <main className={`screen sub r-${route.name === "voice" && route.lesson ? "say" : route.name}`} key={stack.length + JSON.stringify({ ...route, tab: "" })}>
           {route.name === "lesson" && <LessonScreen id={route.id} initial={route.tab} onPart={(p) => { route.tab = p; /* mashqdan qaytganda shu bo‘lim ochiladi */ }} />}
           {route.name === "deck" && <Deck lesson={route.lesson} />}
           {route.name === "quiz" && <Quiz lesson={route.lesson} />}
@@ -123,6 +134,7 @@ function Shell() {
           {route.name === "admin" && <Admin initial={route.tab} />}
           {route.name === "group" && <GroupScreen id={route.id} />}
           {route.name === "pay" && <Pay />}
+          {route.name === "voice" && <Voice pick={route.lesson} />}
           {route.name === "edit" && <Editor lesson={route.lesson} />}
         </main>
       ) : (

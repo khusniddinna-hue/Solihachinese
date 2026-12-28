@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { HttpError } from "@/lib/auth";
+import { notify } from "@/lib/bot";
 import { db } from "@/lib/db";
 import { assertLesson } from "@/lib/lessons";
 import { intParam, text, userRoute } from "@/lib/route";
@@ -23,5 +25,13 @@ export const POST = userRoute(async ({ req, user, params }) => {
     on conflict (user_id, lesson_id) do update set note = excluded.note, files = excluded.files,
       status = 'pending', score = null, submitted_at = now()`;
   if (old) await deleteFiles(old.files.map((f: { key: string }) => f.key));
+  after(async () => {
+    const teachers = await sql<{ id: string; pending: number }[]>`select id::text, (select count(*)::int from submissions where status = 'pending') as pending
+      from users where role = 'admin' and notify and not bot_blocked and id <> ${user.id}`;
+    const name = `${user.first_name} ${user.last_name}`.trim();
+    await Promise.all(teachers.map((t) => notify(t.id,
+      `${name} "${lesson.title}" darsi vazifasini ${old ? "qayta topshirdi" : "topshirdi"}.\nTekshirish kutilmoqda: ${t.pending} ta.`,
+      { button: "Vazifani tekshirish", go: "tekshirish" })));
+  });
   return award(user.id, `homework:${id}`, 5);
 });

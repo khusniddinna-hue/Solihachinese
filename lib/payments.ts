@@ -76,8 +76,8 @@ export const notifyPaid = (paid: { user: string; until: Date }, title = "To‘lo
   notify(paid.user, `${title} ✅\n\nObunangiz ${untilText(paid.until)} gacha amal qiladi. Darslarni davom ettiring!`);
 
 export async function notifyAdmins(text: string) {
-  const admins = await db()<{ id: string }[]>`select id::text from users where role = 'admin' order by last_seen desc limit 5`;
-  await Promise.all(admins.map((a) => notify(a.id, text)));
+  const admins = await db()<{ id: string }[]>`select id::text from users where role = 'admin' and notify and not bot_blocked order by last_seen desc limit 5`;
+  await Promise.all(admins.map((a) => notify(a.id, text, { button: "Chekni tekshirish", go: "tolov" })));
 }
 
 /** O‘quvchi to‘lay oladimi: pullik rejim yoqilgan yoki so‘ragan odam o‘qituvchi (sinab ko‘rish uchun). */

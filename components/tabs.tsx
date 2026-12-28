@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
-import { useApi } from "@/lib/client";
+import { api, useApi } from "@/lib/client";
+import { supports, tg } from "@/lib/telegram";
 import type { LessonCard, SubmissionStatus } from "@/lib/types";
 import { Certificates, Invite, Subscription } from "./Extras";
 import { Icon, Lattice } from "./icons";
 import { PracticeTiles } from "./Practice";
-import { Avatar, dayText, Empty, FullscreenButton, homeworkTag, Loading, Segmented, Tian, useApp } from "./ui";
+import { Avatar, dayText, Empty, FullscreenButton, homeworkTag, Loading, Segmented, Tian, useAction, useApp } from "./ui";
 
 const DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
 
@@ -202,7 +203,15 @@ export function RankTab() {
 }
 
 export function ProfileTab() {
-  const { home: { user, units, group }, push } = useApp();
+  const { home: { user, units, group }, push, refresh } = useApp();
+  const { busy, run } = useAction();
+  const toggle = () => run(async () => {
+    const notify = !user.notify;
+    // Bot orqali emas, havola orqali kirganlarga bot yoza olishi uchun Telegram ruxsati kerak
+    if (notify && supports("6.9")) await new Promise<void>((done) => tg()!.requestWriteAccess(() => done()));
+    await api("me", { method: "PATCH", body: { notify } });
+    await refresh();
+  });
   const lessons = units.flatMap((u) => u.lessons).filter((l) => l.published);
   const done = lessons.filter((l) => l.completed);
   return (
@@ -230,6 +239,9 @@ export function ProfileTab() {
             <div className="row" key={a}><span className="grow">{a}</span><b className="num">{b}</b></div>)}
         </section>
       </div>
+      <section className="card row"><span className="grow"><h3>Bot xabarlari</h3>
+        <span className="muted small">{user.role === "admin" ? "O‘quvchi vazifa topshirganda xabar keladi" : "Yangi dars va so‘z takrorlash eslatmasi"}</span></span>
+        <button className="switch" role="switch" aria-label="Bot xabarlari" aria-checked={user.notify} disabled={busy} onClick={toggle} /></section>
       <div className="duo"><Certificates /><Invite /></div>
       {user.role === "admin" && <button className="btn phone" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}
     </>

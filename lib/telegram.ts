@@ -4,7 +4,7 @@ type WebApp = {
   setHeaderColor(c: string): void; setBackgroundColor(c: string): void; disableVerticalSwipes(): void;
   isFullscreen?: boolean; requestFullscreen(): void; exitFullscreen(): void;
   onEvent(e: string, cb: (data?: { error?: string }) => void): void; offEvent(e: string, cb: (data?: { error?: string }) => void): void;
-  openLink(url: string): void; openTelegramLink(url: string): void;
+  openLink(url: string): void; openTelegramLink(url: string): void; requestWriteAccess(cb?: (granted: boolean) => void): void;
   downloadFile(p: { url: string; file_name: string }): void;
   initDataUnsafe?: { start_param?: string };
   enableClosingConfirmation(): void; disableClosingConfirmation(): void;

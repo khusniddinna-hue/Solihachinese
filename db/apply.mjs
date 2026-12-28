@@ -31,7 +31,7 @@ function seedSql() {
     out.push(`insert into units (id, title, hanzi, position) values (${ui + 1}, ${t(u.title)}, ${q(u.hanzi)}, ${ui + 1});`);
     u.lessons.forEach((l, li) => {
       lessonId += 1;
-      out.push(`insert into lessons (id, unit_id, title, hanzi, summary, body, homework, position) values (${lessonId}, ${ui + 1}, ${t(l.title)}, ${q(l.hanzi)}, ${t(l.summary)}, ${t(l.body)}, ${t(l.homework)}, ${li + 1});`);
+      out.push(`insert into lessons (id, unit_id, title, hanzi, summary, body, homework, announced, position) values (${lessonId}, ${ui + 1}, ${t(l.title)}, ${q(l.hanzi)}, ${t(l.summary)}, ${t(l.body)}, ${t(l.homework)}, true, ${li + 1});`);
       l.words.forEach((w, i) => out.push(`insert into words (lesson_id, hanzi, pinyin, translation, example, example_pinyin, example_translation, position) values (${lessonId}, ${q(w[0])}, ${q(w[1])}, ${t(w[2])}, ${q(w[3])}, ${q(w[4])}, ${t(w[5])}, ${i});`));
       [...l.questions, ...wordQuestions(l.words, all)].forEach(([prompt, options, answer, note], i) =>
         out.push(`insert into questions (lesson_id, prompt, options, answer, explanation, position) values (${lessonId}, ${t(prompt)}, ${q(JSON.stringify(options.map(typo)))}::jsonb, ${answer}, ${t(note.replaceAll("**", ""))}, ${i});`));

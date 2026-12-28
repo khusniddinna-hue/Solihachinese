@@ -22,5 +22,5 @@ export const POST = userRoute(async ({ req, user }) => {
     await deleteFiles([receipt.key]);
     throw new HttpError(409, "Avvalgi chekingiz hali tekshirilmoqda.");
   }
-  await notifyAdmins(`Yangi to‘lov cheki: ${user.first_name} ${user.last_name}`.trim() + `\n${plan.title}, ${plan.price.toLocaleString("ru-RU")} so‘m\n\nTekshirish: Boshqaruv, To‘lov.`);
+  await notifyAdmins(`Yangi to‘lov cheki: ${user.first_name} ${user.last_name}`.trim() + `\n${plan.title}, ${plan.price.toLocaleString("ru-RU")} so‘m`);
 });

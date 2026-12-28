@@ -23,5 +23,6 @@ export const POST = adminRoute(async ({ req, params }) => {
   }
   await notify(s.user_id, accepted
     ? `"${s.title}" vazifangiz qabul qilindi: ${score}/10 ⭐️${feedback ? `\n\n${feedback}` : ""}`
-    : `"${s.title}" vazifangizni biroz to‘g‘rilash kerak:\n\n${feedback}`);
+    : `"${s.title}" vazifangizni biroz to‘g‘rilash kerak:\n\n${feedback}`,
+    { button: "Vazifani ochish", go: `homework-${s.lesson_id}` });
 });

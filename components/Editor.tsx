@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
+import { cleanVoice } from "@/lib/speech";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Lesson, Question, Word } from "@/lib/types";
 import { Icon } from "./icons";
@@ -29,17 +30,18 @@ function quizFromWords(words: Word[]): Question[] {
 }
 
 export default function Editor({ lesson }: { lesson: number }) {
-  const { pop, refresh, toast, guard } = useApp();
+  const { home, pop, refresh, toast, guard } = useApp();
   const { busy, run } = useAction();
   const [l, setL] = useState<Lesson | null>(null);
   const [error, setError] = useState("");
   const [part, setPart] = useState<"main" | "words" | "quiz">("main");
   const [dirty, setDirty] = useState(false);
-  const [asking, setAsking] = useState<"leave" | "delete" | null>(null);
+  const [asking, setAsking] = useState<"leave" | "delete" | "announce" | null>(null);
   const [bulk, setBulk] = useState<string | null>(null);
   const [word, setWord] = useState<Word | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
-  const load = () => { setError(""); return api<Lesson>(`lessons/${lesson}`).then(setL, (e) => setError(e.message)); };
+  const wasOpen = useRef<boolean | null>(null); // saqlangan holatda dars ochiqmidi
+  const load = () => { setError(""); return api<Lesson>(`lessons/${lesson}`).then((x) => { wasOpen.current ??= x.published; setL(x); }, (e) => setError(e.message)); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [lesson]);
 
@@ -60,10 +62,18 @@ export default function Editor({ lesson }: { lesson: number }) {
 
   if (!l) return <><Header title="Darsni tahrirlash" /><Loading error={error} retry={load} /></>;
   const set = (patch: Partial<Lesson>) => { setL({ ...l, ...patch }); setDirty(true); };
+  const canAnnounce = l.published && !l.announced && !!home.units.find((u) => u.id === l.unit_id)?.published;
   const save = () => run(async () => {
     await api(`admin/lessons/${lesson}`, { method: "PUT", body: l });
     await Promise.all([load(), refresh()]);
     setDirty(false); haptic.success(); toast("Saqlandi");
+    if (canAnnounce && !wasOpen.current) setAsking("announce");
+    wasOpen.current = l.published;
+  });
+  const announce = () => run(async () => {
+    const { count } = await api<{ count: number }>(`admin/lessons/${lesson}/announce`, { method: "POST" });
+    setL((x) => x && { ...x, announced: true }); setAsking(null); haptic.success();
+    toast(count ? `Xabar ${count} ta o‘quvchiga yuborilmoqda` : "Hozircha xabar oladigan o‘quvchi yo‘q");
   });
   const leave = () => { setDirty(false); dirtyRef.current = false; setAsking(null); setTimeout(pop); };
   const remove = () => run(async () => { await api(`admin/lessons/${lesson}`, { method: "DELETE" }); await refresh(); leave(); });
@@ -79,6 +89,8 @@ export default function Editor({ lesson }: { lesson: number }) {
       {part === "main" && <>
         <div className="card row"><span className="grow"><h3>O‘quvchilarga ko‘rinsin</h3><span className="muted small">{l.published ? "Dars hammaga ochiq" : "Qoralama, faqat o‘qituvchilar ko‘radi"}</span></span>
           <button className="switch" role="switch" aria-label="O‘quvchilarga ko‘rinsin" aria-checked={l.published} onClick={() => set({ published: !l.published })} /></div>
+        {canAnnounce && !dirty && <div className="card row"><span className="grow"><h3>Yangi dars xabari</h3><span className="muted small">O‘quvchilarga hali yuborilmagan</span></span>
+          <button className="btn soft s" onClick={() => setAsking("announce")}>Yuborish</button></div>}
         <div className="row" style={{ alignItems: "flex-start" }}>
           <label className="field grow">Dars nomi<input value={l.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} /></label>
           <label className="field" style={{ width: 96 }}>Iyeroglif<input className="zh" value={l.hanzi} maxLength={2} onChange={(e) => set({ hanzi: e.target.value })} /></label>
@@ -110,7 +122,13 @@ export default function Editor({ lesson }: { lesson: number }) {
 
       <div className="foot"><button className="btn" disabled={busy || !dirty} onClick={save}>{busy ? "Saqlanmoqda" : dirty ? "Saqlash" : "Saqlangan"}</button></div>
 
-      {asking && <Sheet onClose={() => setAsking(null)}>
+      {asking === "announce" && <Sheet onClose={() => setAsking(null)}>
+        <h2>O‘quvchilarga xabar yuborilsinmi?</h2>
+        <p className="muted">Bot shu darsni ocha oladigan o‘quvchilarga "{l.title}" darsi ochilgani haqida yozadi. Xabar bir marta yuboriladi va uni qaytarib bo‘lmaydi.</p>
+        <button className="btn" disabled={busy} onClick={announce}>Xabar yuborish</button>
+        <button className="btn plain" onClick={() => setAsking(null)}>Hozir emas</button></Sheet>}
+
+      {asking && asking !== "announce" && <Sheet onClose={() => setAsking(null)}>
         <h2>{asking === "leave" ? "O‘zgarishlar saqlanmadi" : "Dars butunlay o‘chirilsinmi?"}</h2>
         <p className="muted">{asking === "leave" ? "Chiqsangiz, kiritgan o‘zgarishlaringiz yo‘qoladi." : "Darsning so‘zlari, testlari va o‘quvchilar topshirgan vazifalari ham o‘chadi. Buni qaytarib bo‘lmaydi."}</p>
         <button className="btn soft" disabled={busy} onClick={asking === "leave" ? leave : remove}>{asking === "leave" ? "Saqlamasdan chiqish" : "Ha, o‘chirish"}</button>
@@ -139,7 +157,7 @@ function WordForm({ initial, exists, onSave, onRemove, onAudio }: { initial: Wor
   );
   const upload = (file: File) => run(async () => {
     const form = new FormData();
-    form.set("file", file);
+    form.set("file", await cleanVoice(file));
     const { audio } = await api<{ audio: string }>(`admin/words/${w.id}/audio`, { body: form });
     setW((x) => ({ ...x, audio })); onAudio(audio); toast("Ovoz saqlandi");
   });
