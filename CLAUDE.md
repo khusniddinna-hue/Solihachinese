@@ -34,7 +34,7 @@ Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funks
 
 - Supabase loyihasi: `nbddycnsnmyouehqykht` (`https://nbddycnsnmyouehqykht.supabase.co`). `db/supabase.sql` unga qo'llangan: `app` roli (paroli o'rnatilgan, faqat Vercel'dagi `DATABASE_URL` da), `uploads` bucket va uning himoyasi.
 - `node scripts/secrets.mjs <yangi-fayl>` parol va fayl kalitini yaratadi. Ekranga faqat xeshli SQL chiqadi: uni Supabase'da bajaring. Haqiqiy qiymatlar faylda: ularni `npx vercel env add` bilan Production'ga kiriting. Qiymatlarni ekranga chiqarmang va commit qilmang.
-- `DATABASE_URL`: `postgresql://app.nbddycnsnmyouehqykht:PAROL@POOLER_HOST:6543/postgres`. `POOLER_HOST` Supabase'dagi **Connect, Transaction pooler** oynasida ko'rinadi (`aws-N-eu-west-1.pooler.supabase.com`, N ni taxmin qilib bo'lmaydi).
+- `DATABASE_URL`: `postgresql://app.nbddycnsnmyouehqykht:PAROL@POOLER_HOST:6543/postgres`. `POOLER_HOST` Supabase'dagi **Connect, Transaction pooler** oynasida ko'rinadi (`aws-N-eu-west-1.pooler.supabase.com`, N ni taxmin qilib bo'lmaydi). `aws-1` bu loyihaga to'g'ri kelmadi: build `tenant/user ... not found` xatosi bilan to'xtagan.
 
 ## Tuzilishi
 
