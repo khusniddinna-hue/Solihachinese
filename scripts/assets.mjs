@@ -10,6 +10,10 @@ const syllables = [
   ...new Set(readdirSync("public/pinyin").filter((f) => f.endsWith(".mp3")).map((f) => f.replace(/\d\.mp3$/, ""))),
 ].sort();
 writeFileSync("lib/syllables.json", JSON.stringify(syllables));
+// Qaysi bo'g'inning qaysi ohangi yozilgan: {"ma":"1234"}. Ohang mashqi faqat bor yozuvlardan foydalanadi.
+const tones = {};
+for (const [, name, tone] of readdirSync("public/pinyin").sort().map((f) => f.match(/^(.+)(\d)\.mp3$/)).filter(Boolean)) tones[name] = (tones[name] ?? "") + tone;
+writeFileSync("lib/tones.json", JSON.stringify(tones));
 
 // Sertifikat rasmi uchun shriftlar (app/api/certificates/[code])
 for (const set of ["latin", "latin-ext", "cyrillic"]) for (const weight of [400, 700])

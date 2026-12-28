@@ -45,5 +45,6 @@ next-env.d.ts
 /public/strokes/
 /public/fonts/
 /lib/syllables.json
+/lib/tones.json
 /.uploads/
 !.env.example

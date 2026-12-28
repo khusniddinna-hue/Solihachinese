@@ -4,6 +4,7 @@ import { useApi } from "@/lib/client";
 import type { LessonCard, SubmissionStatus } from "@/lib/types";
 import { Certificates, Invite, Subscription } from "./Extras";
 import { Icon, Lattice } from "./icons";
+import { PracticeTiles } from "./Practice";
 import { Avatar, dayText, Empty, FullscreenButton, homeworkTag, Loading, Segmented, Tian, useApp } from "./ui";
 
 const DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
@@ -110,6 +111,8 @@ export function WordsTab() {
             <p className="muted small">{home.due ? "Bilgan so‘zlaringiz kamroq, qiynalganlaringiz ko‘proq so‘raladi." : "Yangi dars o‘tsangiz, uning so‘zlari shu yerga qo‘shiladi."}</p></div></div>
         {home.due > 0 && <button className="btn" onClick={() => push({ name: "deck" })}>Takrorlashni boshlash</button>}
       </section>
+      <h2 style={{ padding: "8px 4px 0" }}>Mashqlar</h2>
+      <PracticeTiles />
       <h2 style={{ padding: "8px 4px 0" }}>Darslar bo‘yicha</h2>
       <div className="list cards">
         {lessons.map((l) => (
@@ -223,7 +226,7 @@ export function ProfileTab() {
         </section>
         <section className="card col small">
           <h2>Ball qanday to‘planadi?</h2>
-          {[["Darsni ko‘rish", "10"], ["Testdagi har bir to‘g‘ri javob", "2"], ["So‘zni takrorlash", "1"], ["Vazifa topshirish", "5"], ["Vazifa bahosi (10 gacha)", "2 barobar"], ["Taklif qilgan do‘stingiz birinchi darsini tugatsa", "50"]].map(([a, b]) =>
+          {[["Darsni ko‘rish", "10"], ["Testdagi har bir to‘g‘ri javob", "2"], ["So‘zni takrorlash", "1"], ["Mashqni tugatish (har turi kuniga bir marta)", "5"], ["Vazifa topshirish", "5"], ["Vazifa bahosi (10 gacha)", "2 barobar"], ["Taklif qilgan do‘stingiz birinchi darsini tugatsa", "50"]].map(([a, b]) =>
             <div className="row" key={a}><span className="grow">{a}</span><b className="num">{b}</b></div>)}
         </section>
       </div>

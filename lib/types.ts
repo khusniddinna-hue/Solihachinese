@@ -30,3 +30,6 @@ export type Lesson = {
   viewed: boolean; completed: boolean; quiz_best: number | null;
 };
 export type Reward = { xp: number; streak: number };
+export const PRACTICE_KINDS = ["tone", "listen", "speak", "write"] as const;
+export type PracticeKind = (typeof PRACTICE_KINDS)[number];
+export type PracticeWord = Pick<Word, "id" | "hanzi" | "pinyin" | "translation" | "audio">;
