@@ -90,11 +90,17 @@ const chineseVoice = () =>
 
 let player: HTMLAudioElement | null = null;
 
-/** Tartib: o‘qituvchi yozgan audio, telefonning xitoycha ovozi, bo‘g‘inma-bo‘g‘in yozuvlar. */
-export function speak(word: { hanzi: string; pinyin: string; audio?: string | null }) {
+/** Yangrayotgan ovozni to‘xtatadi. */
+export function hush() {
   player?.pause();
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
   current.forEach((s) => { try { s.stop(); } catch {} });
   current = [];
+}
+
+/** Tartib: o‘qituvchi yozgan audio, telefonning xitoycha ovozi, bo‘g‘inma-bo‘g‘in yozuvlar. */
+export function speak(word: { hanzi: string; pinyin: string; audio?: string | null }) {
+  hush();
   if (word.audio) {
     player = new Audio(word.audio);
     player.play().catch(() => speakSyllables(word.pinyin));
@@ -104,9 +110,38 @@ export function speak(word: { hanzi: string; pinyin: string; audio?: string | nu
   if (voice) {
     const u = new SpeechSynthesisUtterance(word.hanzi);
     u.voice = voice; u.lang = voice.lang; u.rate = 0.8;
-    speechSynthesis.cancel();
     speechSynthesis.speak(u);
     return;
   }
   speakSyllables(word.pinyin).catch(() => {});
+}
+
+const RATE = 24000;
+
+/** Yozuvni WAV qiladi (Android’da yozilgani iPhone’da ham eshitiladi), chetidagi sukunatni kesadi, ovoz balandligini tenglashtiradi. */
+export async function cleanVoice(file: File): Promise<File> {
+  let buffer: AudioBuffer;
+  try {
+    ctx ??= new AudioContext();
+    buffer = await ctx.decodeAudioData(await file.arrayBuffer());
+  } catch { return file; }
+  if (buffer.duration > 30) return file;
+  const [a, b] = bounds(buffer);
+  if (b - a < 0.05) throw new Error("Ovoz eshitilmadi. Mikrofonga yaqinroq gapirib, qayta yozing.");
+  const from = Math.max(0, a - 0.08), length = Math.min(buffer.duration, b + 0.2) - from;
+  const off = new OfflineAudioContext(1, Math.ceil(length * RATE), RATE);
+  const src = off.createBufferSource();
+  src.buffer = buffer;
+  src.connect(off.destination);
+  src.start(0, from, length);
+  const data = (await off.startRendering()).getChannelData(0);
+  const gain = Math.min(6, 0.9 / data.reduce((m, v) => Math.max(m, Math.abs(v)), 0.01));
+  const view = new DataView(new ArrayBuffer(44 + data.length * 2));
+  const ascii = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  ascii(0, "RIFF"); view.setUint32(4, 36 + data.length * 2, true); ascii(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, RATE, true); view.setUint32(28, RATE * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  ascii(36, "data"); view.setUint32(40, data.length * 2, true);
+  data.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v * gain)) * 32767, true));
+  return new File([view], "ovoz.wav", { type: "audio/wav" });
 }

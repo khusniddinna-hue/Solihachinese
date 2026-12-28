@@ -1,9 +1,26 @@
 import { HttpError, signFile } from "./auth";
 import { db } from "./db";
 import type { Lesson, Question, Submission, User, Word } from "./types";
+import { phrasesOf, voiceKey } from "./voice";
 
 type StoredFile = { key: string; type: string };
 export const signFiles = (files: StoredFile[]) => files.map((f) => ({ url: signFile(f.key), type: f.type }));
+
+/** O‘qituvchi yozgan ibora va misol ovozlari: voiceKey -> imzolangan havola. */
+async function loadVoices(keys: string[]): Promise<Record<string, string>> {
+  if (!keys.length) return {};
+  const rows = await db()<{ key: string; audio: string }[]>`select key, audio from voices where key = any(${[...new Set(keys)]}::text[])`;
+  return Object.fromEntries(rows.map((r) => [r.key, signFile(r.audio)]));
+}
+const exampleKey = (w: Word) => voiceKey(w.example, w.example_pinyin);
+const signWord = (w: Word, voices: Record<string, string>): Word =>
+  ({ ...w, audio: w.audio && signFile(w.audio), example_audio: voices[exampleKey(w)] ?? null });
+
+/** So‘z va uning misoli uchun ovoz havolalarini qo‘shadi. */
+export async function signWords(words: Word[]) {
+  const voices = await loadVoices(words.filter((w) => w.example).map(exampleKey));
+  return words.map((w) => signWord(w, voices));
+}
 
 export async function assertLesson(id: number, user: User) {
   const [row] = await db()<{ id: number; homework: string; title: string }[]>`
@@ -17,7 +34,7 @@ export async function loadLesson(id: number, user: User): Promise<Lesson> {
   await assertLesson(id, user);
   const sql = db();
   const [[lesson], words, questions, [submission], [progress]] = await Promise.all([
-    sql`select id, unit_id, title, hanzi, summary, video_url, body, homework, published from lessons where id = ${id}`,
+    sql`select id, unit_id, title, hanzi, summary, video_url, body, homework, published, announced from lessons where id = ${id}`,
     sql<Word[]>`select w.id, hanzi, pinyin, translation, example, example_pinyin, example_translation, audio, wp.box
       from words w left join word_progress wp on wp.word_id = w.id and wp.user_id = ${user.id}
       where lesson_id = ${id} order by position, w.id`,
@@ -25,9 +42,10 @@ export async function loadLesson(id: number, user: User): Promise<Lesson> {
     sql`select id, lesson_id, note, files, status, score, feedback, submitted_at from submissions where lesson_id = ${id} and user_id = ${user.id}`,
     sql`select viewed_at, completed_at, quiz_best from lesson_progress where lesson_id = ${id} and user_id = ${user.id}`,
   ]);
+  const voices = await loadVoices([...phrasesOf(lesson.body).map((p) => voiceKey(p.hanzi, p.pinyin)), ...words.filter((w) => w.example).map(exampleKey)]);
   return {
     ...(lesson as unknown as Lesson),
-    words: words.map((w) => ({ ...w, audio: w.audio && signFile(w.audio) })),
+    voices, words: words.map((w) => signWord(w, voices)),
     questions: [...questions],
     submission: submission ? ({ ...submission, files: signFiles(submission.files) } as Submission) : null,
     viewed: !!progress?.viewed_at, completed: !!progress?.completed_at, quiz_best: progress?.quiz_best ?? null,

@@ -10,11 +10,22 @@ import { Icon, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
 import Quiz from "./Quiz";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
+import Voice from "./Voice";
 import { AppContext, FullscreenButton, Loading, Tian, type Route, type Tab } from "./ui";
 
 const TABS: [Tab, IconName, string][] = [
   ["home", "book", "Darslar"], ["words", "cards", "So‘zlar"], ["homework", "pen", "Vazifalar"], ["rank", "trophy", "Reyting"], ["profile", "user", "Profil"],
 ];
+
+/** Bot xabaridagi tugma ilovani kerakli sahifada ochadi: /?go=lesson-12 */
+function startRoute(): Route[] {
+  const [page, id] = (new URLSearchParams(window.location.search).get("go") ?? "").split("-");
+  if (page === "takrorlash") return [{ name: "deck" }];
+  if (page === "tekshirish") return [{ name: "admin", tab: "homework" }];
+  if (page === "lesson" && Number(id)) return [{ name: "lesson", id: Number(id) }];
+  if (page === "homework" && Number(id)) return [{ name: "lesson", id: Number(id), tab: "homework" }];
+  return [];
+}
 
 export default function App() {
   const [inside, setInside] = useState<boolean | null>(null);
@@ -48,7 +59,7 @@ export default function App() {
 function Shell() {
   const { data: home, error, reload } = useApi<Home>("home");
   const [tab, setTabState] = useState<Tab>("home");
-  const [stack, setStack] = useState<Route[]>([]);
+  const [stack, setStack] = useState<Route[]>(startRoute);
   const [message, setMessage] = useState("");
   const guardRef = useRef<(() => Promise<boolean>) | null>(null);
   const scroll = useRef<number[]>([]);
@@ -88,16 +99,18 @@ function Shell() {
     guardRef.current = null;
     then();
   };
+  const teaching = !!route && ["admin", "edit", "voice"].includes(route.name);
   const pendingFixes = home.units.flatMap((u) => u.lessons).filter((l) => l.homework_status === "revise").length;
 
   return (
     <AppContext value={{ home, ...actions }}><div className="shell">
       {route ? (
-        <main className={`screen sub r-${route.name}`} key={stack.length + JSON.stringify(route)}>
+        <main className={`screen sub r-${route.name === "voice" && route.lesson ? "say" : route.name}`} key={stack.length + JSON.stringify(route)}>
           {route.name === "lesson" && <LessonScreen id={route.id} initial={route.tab} />}
           {route.name === "deck" && <Deck lesson={route.lesson} />}
           {route.name === "quiz" && <Quiz lesson={route.lesson} />}
           {route.name === "admin" && <Admin initial={route.tab} />}
+          {route.name === "voice" && <Voice pick={route.lesson} />}
           {route.name === "edit" && <Editor lesson={route.lesson} />}
         </main>
       ) : (
@@ -115,12 +128,12 @@ function Shell() {
           {TABS.map(([id, icon, label]) => {
             const count = id === "words" ? home.due : id === "homework" ? pendingFixes : 0;
             return (
-              <button key={id} aria-current={tab === id && route?.name !== "admin" && route?.name !== "edit" ? "page" : undefined} onClick={() => leave(() => actions.setTab(id))}>
+              <button key={id} aria-current={tab === id && !teaching ? "page" : undefined} onClick={() => leave(() => actions.setTab(id))}>
                 <Icon name={icon} />{label}{count > 0 && <span className="badge">{Math.min(count, 99)}</span>}
               </button>
             );
           })}
-          {home.user.role === "admin" && <button className="desk" aria-current={route?.name === "admin" || route?.name === "edit" ? "page" : undefined}
+          {home.user.role === "admin" && <button className="desk" aria-current={teaching ? "page" : undefined}
             onClick={() => route?.name !== "admin" && leave(() => { setStack([{ name: "admin" }]); scroll.current = [0]; window.scrollTo(0, 0); })}><Icon name="settings" />Boshqaruv</button>}
         </div>
         <div className="side-foot desk"><span><Icon name="flame" size={18} />{home.user.streak} kun</span><span><Icon name="star" size={18} />{home.user.xp} ball</span><FullscreenButton /></div>

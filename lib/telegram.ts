@@ -4,7 +4,7 @@ type WebApp = {
   setHeaderColor(c: string): void; setBackgroundColor(c: string): void; disableVerticalSwipes(): void;
   isFullscreen?: boolean; requestFullscreen(): void; exitFullscreen(): void;
   onEvent(e: string, cb: (data?: { error?: string }) => void): void; offEvent(e: string, cb: (data?: { error?: string }) => void): void;
-  openLink(url: string): void;
+  openLink(url: string): void; requestWriteAccess(cb?: (granted: boolean) => void): void;
   enableClosingConfirmation(): void; disableClosingConfirmation(): void;
   BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
   HapticFeedback: { impactOccurred(s: "light" | "medium"): void; notificationOccurred(s: "success" | "error" | "warning"): void; selectionChanged(): void };

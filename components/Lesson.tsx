@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic, tg } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
+import { parsePhrase, voiceKey } from "@/lib/voice";
 import Homework from "./Homework";
 import { Icon } from "./icons";
 import Strokes from "./Strokes";
@@ -39,7 +40,7 @@ export default function LessonScreen({ id, initial = "lesson" }: { id: number; i
       {part === "lesson" && <div className={`split${l.words.length ? "" : " solo"}`}>
         <div className="split-main">
           {l.video_url && <Video url={l.video_url} title={l.title} />}
-          {l.body ? <article className="card"><Prose text={l.body} /></article> : !l.video_url && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
+          {l.body ? <article className="card"><Prose text={l.body} voices={l.voices} /></article> : !l.video_url && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
           <button className="btn" disabled={busy} onClick={finish}>
             {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
           </button>
@@ -90,19 +91,19 @@ function WordDetail({ word: w }: { word: Word }) {
       <Strokes text={w.hanzi} />
       <div className="row"><span className="pinyin">{w.pinyin}</span><Sound word={w} /></div>
       <h2>{w.translation}</h2>
-      {w.example && <div className="card row" style={{ width: "100%", textAlign: "left", paddingRight: 6 }}><Phrase zh={w.example} pinyin={w.example_pinyin} uz={w.example_translation} /></div>}
+      {w.example && <div className="card row" style={{ width: "100%", textAlign: "left", paddingRight: 6 }}><Phrase zh={w.example} pinyin={w.example_pinyin} uz={w.example_translation} audio={w.example_audio} /></div>}
     </div>
   );
 }
 
-export function Phrase({ zh, pinyin, uz }: { zh: string; pinyin: string; uz: string }) {
+export function Phrase({ zh, pinyin, uz, audio }: { zh: string; pinyin: string; uz: string; audio?: string | null }) {
   return <><span className="grow"><span className="zh" style={{ fontSize: 21, lineHeight: 1.35 }}>{zh}</span>
     <span className="small" style={{ display: "block", color: "var(--red-ink)" }}>{pinyin}</span><span className="muted small">{uz}</span></span>
-    {pinyin && <Sound word={{ hanzi: zh, pinyin }} />}</>;
+    {(pinyin || audio) && <Sound word={{ hanzi: zh, pinyin, audio }} />}</>;
 }
 
 /** Dars matni: "## sarlavha", "- ro‘yxat", "汉字 | pinyin | tarjima", **qalin**. */
-export function Prose({ text }: { text: string }) {
+export function Prose({ text, voices = {} }: { text: string; voices?: Record<string, string> }) {
   const bold = (s: string) => s.split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? <b key={i}>{p}</b> : p));
   const out: React.ReactNode[] = [];
   let items: string[] = [];
@@ -111,9 +112,9 @@ export function Prose({ text }: { text: string }) {
     if (line.startsWith("- ")) { items.push(line.slice(2)); continue; }
     flush();
     if (!line) continue;
-    const cells = line.split("|").map((s) => s.trim());
+    const phrase = parsePhrase(line);
     if (line.startsWith("## ")) out.push(<h2 key={out.length}>{line.slice(3)}</h2>);
-    else if (cells.length === 3) out.push(<div className="row phrase" key={out.length}><Phrase zh={cells[0]} pinyin={cells[1]} uz={cells[2]} /></div>);
+    else if (phrase) out.push(<div className="row phrase" key={out.length}><Phrase zh={phrase.hanzi} pinyin={phrase.pinyin} uz={phrase.translation} audio={voices[voiceKey(phrase.hanzi, phrase.pinyin)]} /></div>);
     else out.push(<p key={out.length}>{bold(line)}</p>);
   }
   flush();
