@@ -43,7 +43,7 @@ function Review({ onChange }: { onChange(): void }) {
       </div>
       {!data && <Loading error={error} retry={reload} />}
       {data && !data.length && <Empty glyph="好" title={status === "pending" ? "Hammasi tekshirilgan" : "Hali tekshirilgan vazifa yo‘q"} text="Yangi vazifa kelsa, shu yerda ko‘rinadi." />}
-      {!!data?.length && <div className="list">{data.map((r) => (
+      {!!data?.length && <div className="list cards">{data.map((r) => (
         <button className="item" key={r.id} onClick={() => setOpen(r)}>
           <Avatar user={r} /><span className="grow"><h3 className="clip">{r.first_name} {r.last_name}</h3><span className="muted small">{r.lesson}, {dateText(r.submitted_at)}</span></span>
           {r.score !== null ? <span className="tag jade num">{r.score}/10</span> : r.status === "revise" ? <span className="tag red">Qaytarilgan</span> : <Icon name="next" size={18} />}
@@ -108,24 +108,26 @@ function Lessons() {
 
   return (
     <>
-      {home.units.map((u, ui) => (
-        <section className="col" style={{ gap: 8 }} key={u.id}>
-          <div className="row" style={{ gap: 0 }}>
-            <button className="grow" onClick={() => setUnit(u)}><h2>{u.title}</h2><span className="muted small">{u.published ? "Tahrirlash" : "Yashirilgan, tahrirlash"}</span></button>
-            {arrows("units", home.units, ui)}
-          </div>
-          <div className="list">
-            {u.lessons.map((l, i) => (
-              <div className="item" key={l.id} style={{ gap: 4, paddingRight: 8 }}>
-                <button className="grow row" onClick={() => push({ name: "edit", lesson: l.id })}><Tian size={42}>{l.hanzi || "字"}</Tian>
-                  <span className="grow"><h3>{l.title}</h3><span className="muted small">{l.published ? `${l.words} so‘z, ${l.questions} savol${l.has_video ? ", video" : ""}` : "Qoralama"}</span></span></button>
-                {arrows("lessons", u.lessons, i)}
-              </div>
-            ))}
-            <button className="item" style={{ color: "var(--red-ink)", fontWeight: 600 }} onClick={() => setAdding(u.id)}><Icon name="plus" size={20} />Dars qo‘shish</button>
-          </div>
-        </section>
-      ))}
+      <div className="admin-units">
+        {home.units.map((u, ui) => (
+          <section className="col" style={{ gap: 8 }} key={u.id}>
+            <div className="row" style={{ gap: 0 }}>
+              <button className="grow" onClick={() => setUnit(u)}><h2>{u.title}</h2><span className="muted small">{u.published ? "Tahrirlash" : "Yashirilgan, tahrirlash"}</span></button>
+              {arrows("units", home.units, ui)}
+            </div>
+            <div className="list">
+              {u.lessons.map((l, i) => (
+                <div className="item" key={l.id} style={{ gap: 4, paddingRight: 8 }}>
+                  <button className="grow row" onClick={() => push({ name: "edit", lesson: l.id })}><Tian size={42}>{l.hanzi || "字"}</Tian>
+                    <span className="grow"><h3>{l.title}</h3><span className="muted small">{l.published ? `${l.words} so‘z, ${l.questions} savol${l.has_video ? ", video" : ""}` : "Qoralama"}</span></span></button>
+                  {arrows("lessons", u.lessons, i)}
+                </div>
+              ))}
+              <button className="item" style={{ color: "var(--red-ink)", fontWeight: 600 }} onClick={() => setAdding(u.id)}><Icon name="plus" size={20} />Dars qo‘shish</button>
+            </div>
+          </section>
+        ))}
+      </div>
       <button className="btn plain" onClick={() => setUnit({ title: "", hanzi: "", published: true })}><Icon name="plus" size={20} />Bo‘lim qo‘shish</button>
 
       {adding && <Sheet onClose={() => setAdding(null)}><h2>Yangi dars</h2>
@@ -161,7 +163,7 @@ function Students() {
       <input type="search" aria-label="O‘quvchini qidirish" placeholder="Ism yoki username" value={q} onChange={(e) => setQ(e.target.value)} />
       {!data && <Loading error={error} retry={reload} />}
       {data && !data.length && <Empty glyph="人" title="Hech kim topilmadi" text="Ismni boshqacha yozib ko‘ring." />}
-      {!!data?.length && <div className="list">{data.map((s) => (
+      {!!data?.length && <div className="list cards">{data.map((s) => (
         <button className="item" key={s.id} onClick={() => setOpen(s)}><Avatar user={s} />
           <span className="grow"><h3 className="clip">{s.first_name} {s.last_name}</h3><span className="muted small">{s.role === "admin" ? "O‘qituvchi" : `${s.completed} dars, ${s.xp} ball`}</span></span><Icon name="next" size={18} /></button>))}</div>}
       {open && <Sheet onClose={() => setOpen(null)}>

@@ -10,7 +10,7 @@ import { Icon, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
 import Quiz from "./Quiz";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
-import { AppContext, Loading, Tian, type Route, type Tab } from "./ui";
+import { AppContext, FullscreenButton, Loading, Tian, type Route, type Tab } from "./ui";
 
 const TABS: [Tab, IconName, string][] = [
   ["home", "book", "Darslar"], ["words", "cards", "So‘zlar"], ["homework", "pen", "Vazifalar"], ["rank", "trophy", "Reyting"], ["profile", "user", "Profil"],
@@ -80,14 +80,20 @@ function Shell() {
     if (!stack.length) reload();
   }, [stack.length, reload]);
 
-  if (!home) return <main className="screen"><Loading error={error} retry={reload} /></main>;
+  if (!home) return <div className="shell"><main className="screen"><Loading error={error} retry={reload} /></main></div>;
   const route = stack.at(-1);
+  // Kompyuterda menyu ichki sahifalarda ham ko‘rinadi: saqlanmagan o‘zgarish bo‘lsa, avval so‘raladi.
+  const leave = async (then: () => void) => {
+    if (guardRef.current && !(await guardRef.current())) return;
+    guardRef.current = null;
+    then();
+  };
   const pendingFixes = home.units.flatMap((u) => u.lessons).filter((l) => l.homework_status === "revise").length;
 
   return (
-    <AppContext value={{ home, ...actions }}>
+    <AppContext value={{ home, ...actions }}><div className="shell">
       {route ? (
-        <main className="screen sub" key={stack.length + JSON.stringify(route)}>
+        <main className={`screen sub r-${route.name}`} key={stack.length + JSON.stringify(route)}>
           {route.name === "lesson" && <LessonScreen id={route.id} initial={route.tab} />}
           {route.name === "deck" && <Deck lesson={route.lesson} />}
           {route.name === "quiz" && <Quiz lesson={route.lesson} />}
@@ -95,27 +101,31 @@ function Shell() {
           {route.name === "edit" && <Editor lesson={route.lesson} />}
         </main>
       ) : (
-        <>
-          <main className="screen">
-            {tab === "home" && <HomeTab />}
-            {tab === "words" && <WordsTab />}
-            {tab === "homework" && <HomeworkTab />}
-            {tab === "rank" && <RankTab />}
-            {tab === "profile" && <ProfileTab />}
-          </main>
-          <nav className="tabs"><div>
-            {TABS.map(([id, icon, label]) => {
-              const count = id === "words" ? home.due : id === "homework" ? pendingFixes : 0;
-              return (
-                <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => actions.setTab(id)}>
-                  <Icon name={icon} />{label}{count > 0 && <span className="badge">{Math.min(count, 99)}</span>}
-                </button>
-              );
-            })}
-          </div></nav>
-        </>
+        <main className={`screen t-${tab}`}>
+          {tab === "home" && <HomeTab />}
+          {tab === "words" && <WordsTab />}
+          {tab === "homework" && <HomeworkTab />}
+          {tab === "rank" && <RankTab />}
+          {tab === "profile" && <ProfileTab />}
+        </main>
       )}
+      <nav className={`tabs${route ? " sub" : ""}`}>
+        <div className="brand desk"><Tian size={44} sealed>中</Tian><b>Soliha Chinese</b></div>
+        <div className="tab-list">
+          {TABS.map(([id, icon, label]) => {
+            const count = id === "words" ? home.due : id === "homework" ? pendingFixes : 0;
+            return (
+              <button key={id} aria-current={tab === id && route?.name !== "admin" && route?.name !== "edit" ? "page" : undefined} onClick={() => leave(() => actions.setTab(id))}>
+                <Icon name={icon} />{label}{count > 0 && <span className="badge">{Math.min(count, 99)}</span>}
+              </button>
+            );
+          })}
+          {home.user.role === "admin" && <button className="desk" aria-current={route?.name === "admin" || route?.name === "edit" ? "page" : undefined}
+            onClick={() => route?.name !== "admin" && leave(() => { setStack([{ name: "admin" }]); scroll.current = [0]; window.scrollTo(0, 0); })}><Icon name="settings" />Boshqaruv</button>}
+        </div>
+        <div className="side-foot desk"><span><Icon name="flame" size={18} />{home.user.streak} kun</span><span><Icon name="star" size={18} />{home.user.xp} ball</span><FullscreenButton /></div>
+      </nav>
       {message && <div className="toast" role="status">{message}</div>}
-    </AppContext>
+    </div></AppContext>
   );
 }

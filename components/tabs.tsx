@@ -24,45 +24,49 @@ export function HomeTab() {
         </div>
       </div>
 
-      {current ? (
-        <section className="card col next">
-          <div className="row">
-            <Tian size={64}>{current.hanzi || "字"}</Tian>
-            <div className="grow"><h2>{current.title}</h2><p className="muted small">{current.summary}</p></div>
-          </div>
-          <button className="btn" onClick={() => push({ name: "lesson", id: current.id })}>{current.viewed ? "Davom etish" : "Darsni boshlash"}</button>
-        </section>
-      ) : (
-        <section className="card row next">
-          <Tian size={64} sealed>好</Tian>
-          <div className="grow"><h2>{lessons.length ? "Barcha darslar tugadi" : "Darslar tayyorlanmoqda"}</h2>
-            <p className="muted small">{lessons.length ? "Yangi dars chiqquncha so‘zlarni takrorlab turing." : "Tez orada birinchi dars shu yerda paydo bo‘ladi."}</p></div>
-        </section>
-      )}
+      <div className="home-side">
+        {current ? (
+          <section className="card col next">
+            <div className="row">
+              <Tian size={64}>{current.hanzi || "字"}</Tian>
+              <div className="grow"><h2>{current.title}</h2><p className="muted small">{current.summary}</p></div>
+            </div>
+            <button className="btn" onClick={() => push({ name: "lesson", id: current.id })}>{current.viewed ? "Davom etish" : "Darsni boshlash"}</button>
+          </section>
+        ) : (
+          <section className="card row next">
+            <Tian size={64} sealed>好</Tian>
+            <div className="grow"><h2>{lessons.length ? "Barcha darslar tugadi" : "Darslar tayyorlanmoqda"}</h2>
+              <p className="muted small">{lessons.length ? "Yangi dars chiqquncha so‘zlarni takrorlab turing." : "Tez orada birinchi dars shu yerda paydo bo‘ladi."}</p></div>
+          </section>
+        )}
 
-      <section className="card week" aria-label="Shu haftadagi ballar">
-        {DAYS.map((d, i) => (
-          <div key={d} className={`${home.week[i] ? "on" : ""}${i === today ? " today" : ""}`}>{d}<i className="num">{home.week[i] || (i <= today ? "0" : "")}</i></div>
+        <section className="card week" aria-label="Shu haftadagi ballar">
+          {DAYS.map((d, i) => (
+            <div key={d} className={`${home.week[i] ? "on" : ""}${i === today ? " today" : ""}`}>{d}<i className="num">{home.week[i] || (i <= today ? "0" : "")}</i></div>
+          ))}
+        </section>
+
+        {home.due > 0 && (
+          <button className="card row" onClick={() => push({ name: "deck" })}>
+            <span className="tag red"><Icon name="cards" size={20} /></span>
+            <span className="grow"><h3>{home.due} ta so‘zni takrorlash vaqti keldi</h3><span className="muted small">Bir necha daqiqa yetarli</span></span>
+            <Icon name="next" size={20} />
+          </button>
+        )}
+      </div>
+
+      <div className="home-main">
+        {home.units.map((u) => (
+          <section className="col" key={u.id} style={{ gap: 10 }}>
+            <div className="unit-head"><span className="zh">{u.hanzi}</span><h2 className="grow">{u.title}</h2>
+              <span className="muted small num">{u.lessons.filter((l) => l.completed).length}/{u.lessons.length}</span></div>
+            <div className="list cards">{u.lessons.map((l) => <LessonRow key={l.id} lesson={l} onClick={() => push({ name: "lesson", id: l.id })} />)}</div>
+          </section>
         ))}
-      </section>
-
-      {home.due > 0 && (
-        <button className="card row" onClick={() => push({ name: "deck" })}>
-          <span className="tag red"><Icon name="cards" size={20} /></span>
-          <span className="grow"><h3>{home.due} ta so‘zni takrorlash vaqti keldi</h3><span className="muted small">Bir necha daqiqa yetarli</span></span>
-          <Icon name="next" size={20} />
-        </button>
-      )}
-
-      {home.units.map((u) => (
-        <section className="col" key={u.id} style={{ gap: 10 }}>
-          <div className="unit-head"><span className="zh">{u.hanzi}</span><h2 className="grow">{u.title}</h2>
-            <span className="muted small num">{u.lessons.filter((l) => l.completed).length}/{u.lessons.length}</span></div>
-          <div className="list">{u.lessons.map((l) => <LessonRow key={l.id} lesson={l} onClick={() => push({ name: "lesson", id: l.id })} />)}</div>
-        </section>
-      ))}
-      {home.user.role === "admin" && <button className="btn soft" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}
-      {!home.units.length && <button className="btn soft" onClick={() => setTab("profile")}>Profilni ko‘rish</button>}
+        {home.user.role === "admin" && <button className="btn soft phone" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}
+        {!home.units.length && <button className="btn soft" onClick={() => setTab("profile")}>Profilni ko‘rish</button>}
+      </div>
     </>
   );
 }
@@ -96,7 +100,7 @@ export function WordsTab() {
         {home.due > 0 && <button className="btn" onClick={() => push({ name: "deck" })}>Takrorlashni boshlash</button>}
       </section>
       <h2 style={{ padding: "8px 4px 0" }}>Darslar bo‘yicha</h2>
-      <div className="list">
+      <div className="list cards">
         {lessons.map((l) => (
           <button key={l.id} className="item" onClick={() => push({ name: "deck", lesson: l.id })}>
             <Tian>{l.hanzi || "字"}</Tian>
@@ -121,7 +125,7 @@ export function HomeworkTab() {
     <>
       <h1>Vazifalar</h1>
       {!rows.length && <Empty glyph="写" title="Hozircha vazifa yo‘q" text="Birinchi darsni tugating, uning vazifasi shu yerda chiqadi." />}
-      {rows.length > 0 && <div className="list">
+      {rows.length > 0 && <div className="list cards">
         {rows.map((r) => (
           <button key={r.lesson_id} className="item" onClick={() => push({ name: "lesson", id: r.lesson_id, tab: "homework" })}>
             <Tian sealed={r.status === "accepted"}>{r.hanzi || "字"}</Tian>
@@ -196,17 +200,19 @@ export function ProfileTab() {
         <div className="card"><b>{user.streak}</b><span className="muted small">Ketma-ket kun</span></div>
         <div className="card"><b>{user.best_streak}</b><span className="muted small">Eng uzun ketma-ketlik</span></div>
       </div>
-      <section className="card col">
-        <h2>Muhrlar</h2>
-        {done.length ? <div className="wrap">{done.map((l) => <Tian key={l.id} sealed size={48}>{l.hanzi || "字"}</Tian>)}</div>
-          : <p className="muted small">Har bir tugatilgan dars uchun qizil muhr olasiz. Birinchisini bugun oling.</p>}
-      </section>
-      <section className="card col small">
-        <h2>Ball qanday to‘planadi?</h2>
-        {[["Darsni ko‘rish", "10"], ["Testdagi har bir to‘g‘ri javob", "2"], ["So‘zni takrorlash", "1"], ["Vazifa topshirish", "5"], ["Vazifa bahosi (10 gacha)", "2 barobar"]].map(([a, b]) =>
-          <div className="row" key={a}><span className="grow">{a}</span><b className="num">{b}</b></div>)}
-      </section>
-      {user.role === "admin" && <button className="btn" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}
+      <div className="duo">
+        <section className="card col">
+          <h2>Muhrlar</h2>
+          {done.length ? <div className="wrap">{done.map((l) => <Tian key={l.id} sealed size={48}>{l.hanzi || "字"}</Tian>)}</div>
+            : <p className="muted small">Har bir tugatilgan dars uchun qizil muhr olasiz. Birinchisini bugun oling.</p>}
+        </section>
+        <section className="card col small">
+          <h2>Ball qanday to‘planadi?</h2>
+          {[["Darsni ko‘rish", "10"], ["Testdagi har bir to‘g‘ri javob", "2"], ["So‘zni takrorlash", "1"], ["Vazifa topshirish", "5"], ["Vazifa bahosi (10 gacha)", "2 barobar"]].map(([a, b]) =>
+            <div className="row" key={a}><span className="grow">{a}</span><b className="num">{b}</b></div>)}
+        </section>
+      </div>
+      {user.role === "admin" && <button className="btn phone" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}
     </>
   );
 }

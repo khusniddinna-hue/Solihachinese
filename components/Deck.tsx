@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { speak } from "@/lib/speech";
 import { haptic } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
 import { Icon } from "./icons";
-import { Empty, Header, Loading, Sound, Squares, Tian, useApp } from "./ui";
+import { Empty, Header, Loading, Sound, Squares, Tian, useApp, useKeys } from "./ui";
 
 export default function Deck({ lesson }: { lesson?: number }) {
   const { pop, refresh, toast } = useApp();
@@ -16,6 +16,9 @@ export default function Deck({ lesson }: { lesson?: number }) {
   const [xp, setXp] = useState(0);
   const [error, setError] = useState("");
   const [round, setRound] = useState(0);
+  const onKey = useRef<((key: string) => boolean) | null>(null);
+  useKeys(onKey);
+  onKey.current = null;
 
   useEffect(() => {
     let alive = true;
@@ -54,6 +57,14 @@ export default function Deck({ lesson }: { lesson?: number }) {
     setQueue(known ? queue.slice(1) : [...queue.slice(1), word]);
   };
 
+  onKey.current = (key) => {
+    if (key === " " || key === "Enter") { if (!flipped) speak(word); setFlipped(!flipped); }
+    else if (flipped && key === "ArrowLeft") answer(false);
+    else if (flipped && key === "ArrowRight") answer(true);
+    else return false;
+    return true;
+  };
+
   return (
     <>
       <Header title={`${total - queue.length + 1} / ${total}`} />
@@ -80,6 +91,7 @@ export default function Deck({ lesson }: { lesson?: number }) {
       ) : (
         <button className="btn" onClick={() => { speak(word); setFlipped(true); }}>Javobni ko‘rish</button>
       )}
+      <p className="keys desk"><span><kbd>Probel</kbd> ag‘darish</span><span><kbd>←</kbd> bilmadim</span><span><kbd>→</kbd> bildim</span></p>
     </>
   );
 }

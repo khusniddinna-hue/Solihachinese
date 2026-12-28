@@ -36,13 +36,16 @@ export default function LessonScreen({ id, initial = "lesson" }: { id: number; i
       <Header title={l.title} />
       {parts.length > 1 && <Segmented value={part} options={parts} onChange={setPart} />}
 
-      {part === "lesson" && <>
-        {l.video_url && <Video url={l.video_url} title={l.title} />}
-        {l.body ? <article className="card"><Prose text={l.body} /></article> : !l.video_url && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
-        <button className="btn" disabled={busy} onClick={finish}>
-          {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
-        </button>
-      </>}
+      {part === "lesson" && <div className={`split${l.words.length ? "" : " solo"}`}>
+        <div className="split-main">
+          {l.video_url && <Video url={l.video_url} title={l.title} />}
+          {l.body ? <article className="card"><Prose text={l.body} /></article> : !l.video_url && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
+          <button className="btn" disabled={busy} onClick={finish}>
+            {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
+          </button>
+        </div>
+        {l.words.length > 0 && <aside className="split-side desk"><h2>Dars so‘zlari</h2><WordList words={l.words} onPractice={() => push({ name: "deck", lesson: id })} /></aside>}
+      </div>}
 
       {part === "words" && <WordList words={l.words} onPractice={() => push({ name: "deck", lesson: id })} />}
 
@@ -64,7 +67,7 @@ export function WordList({ words, onPractice }: { words: Word[]; onPractice(): v
   return (
     <>
       <button className="btn" onClick={onPractice}><Icon name="cards" size={20} />Kartochkalar bilan yodlash</button>
-      <div className="list">
+      <div className="list words">
         {words.map((w) => (
           <div className="item" key={w.id} style={{ paddingRight: 6 }}>
             <button className="grow" onClick={() => setOpen(w)}>

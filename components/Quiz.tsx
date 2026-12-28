@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic } from "@/lib/telegram";
 import type { Lesson, Question, Reward } from "@/lib/types";
 import { Icon } from "./icons";
-import { Header, Loading, Tian, useApp } from "./ui";
+import { Header, Loading, Tian, useApp, useKeys } from "./ui";
 
 type Result = Reward & { percent: number; right: number; total: number; completed: boolean };
 const hanzi = (s: string) => /\p{Script=Han}/u.test(s);
@@ -17,6 +17,9 @@ export default function Quiz({ lesson }: { lesson: number }) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState<Result | null>(null);
   const [failed, setFailed] = useState("");
+  const onKey = useRef<((key: string) => boolean) | null>(null);
+  useKeys(onKey);
+  onKey.current = null;
   // Test davomida savollar almashib qolmasligi uchun birinchi kelgan ro‘yxat saqlanadi.
   useEffect(() => { if (data && !questions) setQuestions(data.questions); }, [data, questions]);
 
@@ -57,6 +60,14 @@ export default function Quiz({ lesson }: { lesson: number }) {
     setIndex(index + 1);
     if (index + 1 === questions.length) send(answers);
   };
+  const pick = (i: number) => { (i === q.answer ? haptic.success : haptic.error)(); setAnswers({ ...answers, [q.id]: i }); };
+  onKey.current = (key) => {
+    if (done) { if (key !== "Enter") return false; next(); return true; }
+    const i = Number(key) - 1;
+    if (!(i in q.options)) return false;
+    pick(i);
+    return true;
+  };
   return (
     <>
       <Header title={`${index + 1} / ${questions.length}`} />
@@ -65,7 +76,8 @@ export default function Quiz({ lesson }: { lesson: number }) {
       <div className="col" style={{ gap: 10 }}>
         {q.options.map((o, i) => (
           <button key={i} disabled={done} className={`option${done && i === q.answer ? " right" : done && i === picked ? " wrong" : ""}`}
-            onClick={() => { (i === q.answer ? haptic.success : haptic.error)(); setAnswers({ ...answers, [q.id]: i }); }}>
+            onClick={() => pick(i)}>
+            <kbd className="desk">{i + 1}</kbd>
             <span className={`grow${hanzi(o) ? " zh" : ""}`} style={hanzi(o) ? { fontSize: 24 } : undefined}>{o}</span>
             {done && i === q.answer && <Icon name="check" size={22} />}{done && i === picked && i !== q.answer && <Icon name="x" size={22} />}
           </button>

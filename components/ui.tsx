@@ -48,6 +48,20 @@ export function Sound({ word, size = 22 }: { word: { hanzi: string; pinyin: stri
   );
 }
 
+/** Kompyuter klaviaturasi. `on.current` true qaytarsa, tugmaning odatiy ishi bekor qilinadi. */
+export function useKeys(on: React.RefObject<((key: string) => boolean) | null>) {
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, nav, header")) return;
+      // Tab bilan tanlangan tugmada Probel va Enter o‘sha tugmani bosadi
+      if ((e.key === " " || e.key === "Enter") && (e.target as HTMLElement).matches?.("button:focus-visible")) return;
+      if (on.current?.(e.key)) e.preventDefault();
+    };
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  }, [on]);
+}
+
 /** Kompyuterdagi Telegram ilovani kichik oynada ochadi. Telefonda oyna shundoq ham to‘liq, tugma kerak emas. */
 export function FullscreenButton() {
   const { toast } = useApp();

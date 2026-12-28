@@ -40,6 +40,7 @@ Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funks
 
 - `app/api/**`: server so'rovlari. `lib/route.ts` dagi `userRoute` / `adminRoute` Telegram imzosini (`lib/auth.ts`) tekshiradi; har bir yangi yo'l shulardan foydalansin.
 - `components/`: ekranlar. `App.tsx` navigatsiya, `tabs.tsx` pastki menyu bo'limlari, `Admin.tsx` va `Editor.tsx` o'qituvchi qismi.
+- Kompyuter ko'rinishi: eni 960px dan keng oynada menyu chapga o'tadi va sahifalar ustunlarga bo'linadi (`app/globals.css` oxiridagi `@media`). `.desk` faqat kompyuterda, `.phone` faqat telefonda ko'rinadi. Har bir yangi ekranni ikkala ko'rinishda tekshiring.
 - `db/schema.sql` jadvallar (takror ishga tushirish xavfsiz), `db/content.mjs` boshlang'ich HSK 1 darslari (faqat bo'sh bazaga yoziladi).
 - `scripts/assets.mjs`: talaffuz va iyeroglif chiziqlari fayllarini build oldidan tayyorlaydi.
 - Ball: `xp_log` da `(user_id, ref)` yagona, shuning uchun bir ish uchun ball ikki marta berilmaydi.
