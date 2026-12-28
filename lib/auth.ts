@@ -47,7 +47,7 @@ export async function requireUser(req: Request): Promise<User> {
       first_name = excluded.first_name, last_name = excluded.last_name, username = excluded.username,
       photo_url = excluded.photo_url, last_seen = now(),
       role = case when excluded.role = 'admin' then 'admin' else users.role end
-    returning id::text, first_name, last_name, username, photo_url, role, xp, streak, best_streak, last_active::text`;
+    returning id::text, first_name, last_name, username, photo_url, role, xp, streak, best_streak, last_active::text, group_id, paid_until`;
   return user;
 }
 

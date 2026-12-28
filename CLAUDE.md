@@ -44,6 +44,10 @@ Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funks
 - `db/schema.sql` jadvallar (takror ishga tushirish xavfsiz), `db/content.mjs` boshlang'ich HSK 1 darslari (faqat bo'sh bazaga yoziladi).
 - `scripts/assets.mjs`: talaffuz va iyeroglif chiziqlari fayllarini build oldidan tayyorlaydi.
 - Ball: `xp_log` da `(user_id, ref)` yagona, shuning uchun bir ish uchun ball ikki marta berilmaydi.
+- Darsga ruxsat faqat `lib/access.ts` da hal qilinadi va `assertLesson` (`lib/lessons.ts`) orqali tekshiriladi: guruh bo'limi (`units.group_id`) va pullik rejim. Dars yoki so'z beradigan har bir yangi yo'l shundan foydalansin.
+- Pullik rejim: `settings.paid`, standart holatda o'chiq. Uni egasi Boshqaruv, To'lov, Sozlash bo'limida yoqadi, kod yoki SQL bilan yoqmang. Obuna muddati `users.paid_until`, uni faqat `lib/payments.ts` dagi `settle` / `refund` o'zgartiradi.
+- `/api/click` va `/api/payme` ga to'lov tizimlarining o'zi murojaat qiladi (`userRoute` emas, o'z imzosi bor). Buyurtma raqami `payments.id`.
+- Taklif havolasi: `t.me/BOT?start=KOD`, bot uni ilovaga `?invite=KOD` qilib uzatadi (`r` do'st, `g` guruh). Buning uchun bot ulangan bo'lishi kerak.
 - Fayllar Supabase Storage'dagi yopiq `uploads` bucket'ida; `SUPABASE_URL` bo'lmasa `.uploads/` papkasida.
 
 ## Kompyuterda ishga tushirish
@@ -52,4 +56,4 @@ Postgres kerak: `DATABASE_URL=... npm run db`, keyin `DATABASE_URL=... TELEGRAM_
 
 ## Keyingi reja
 
-Pullik rejim: Click, Payme va kartaga o'tkazib chek yuborish.
+Click va Payme: egasi shartnoma tuzgach, kalitlarni Vercel'ga kiritish (`.env.example`), ularning sinov muhitida tekshirish, keyin Boshqaruvda yoqish. Kod rasmiy hujjat sahifalariga kirmasdan yozilgan, shuning uchun sinovsiz yoqmang. Fiskal chek (MXIK kodi) ma'lumotlari hali yuborilmaydi.

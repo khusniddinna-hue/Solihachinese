@@ -43,6 +43,7 @@ next-env.d.ts
 # build paytida yaratiladi
 /public/pinyin/
 /public/strokes/
+/public/fonts/
 /lib/syllables.json
 /.uploads/
 !.env.example

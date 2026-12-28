@@ -1,13 +1,15 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useApi } from "@/lib/client";
+import { api, useApi } from "@/lib/client";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home } from "@/lib/types";
 import Admin from "./Admin";
+import { GroupScreen } from "./AdminGroups";
 import Deck from "./Deck";
 import Editor from "./Editor";
 import { Icon, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
+import Pay from "./Pay";
 import Quiz from "./Quiz";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
 import { AppContext, FullscreenButton, Loading, Tian, type Route, type Tab } from "./ui";
@@ -54,6 +56,9 @@ function Shell() {
   const scroll = useRef<number[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  const homeRef = useRef(home);
+  homeRef.current = home;
+
   const pop = useCallback(async () => {
     if (guardRef.current && !(await guardRef.current())) return;
     guardRef.current = null;
@@ -63,7 +68,12 @@ function Shell() {
   }, []);
   const actions = useMemo(() => ({
     pop, refresh: reload,
-    push(r: Route) { scroll.current.push(window.scrollY); setStack((s) => [...s, r]); window.scrollTo(0, 0); },
+    push(r: Route) {
+      // Obunasiz yopiq dars o‘rniga to‘lov sahifasi ochiladi.
+      const id = "lesson" in r ? r.lesson : r.name === "lesson" ? r.id : undefined;
+      if (id && homeRef.current?.units.some((u) => u.lessons.some((l) => l.id === id && l.locked))) r = { name: "pay" };
+      scroll.current.push(window.scrollY); setStack((s) => [...s, r]); window.scrollTo(0, 0);
+    },
     setTab(t: Tab) { haptic.tap(); setTabState(t); setStack([]); scroll.current = []; window.scrollTo(0, 0); },
     toast(text: string) { setMessage(text); clearTimeout(timer.current); timer.current = setTimeout(() => setMessage(""), 3200); },
     guard(fn: (() => Promise<boolean>) | null) { guardRef.current = fn; },
@@ -80,8 +90,19 @@ function Shell() {
     if (!stack.length) reload();
   }, [stack.length, reload]);
 
+  // Do‘st yoki guruh havolasi bilan kirgan bo‘lsa (?invite=KOD), bir marta serverga aytiladi.
+  const ready = !!home;
+  useEffect(() => {
+    if (!ready) return;
+    const code = new URLSearchParams(location.search).get("invite") ?? tg()?.initDataUnsafe?.start_param;
+    if (!code || !/^[rg]\w{1,40}$/.test(code) || sessionStorage.getItem("invite") === code) return;
+    sessionStorage.setItem("invite", code);
+    api<{ message: string }>("invite", { body: { code } }).then((r) => { if (r.message) { actions.toast(r.message); reload(); } }, (e) => actions.toast(e.message));
+  }, [ready, actions, reload]);
+
   if (!home) return <div className="shell"><main className="screen"><Loading error={error} retry={reload} /></main></div>;
   const route = stack.at(-1);
+  const inAdmin = stack.some((r) => r.name === "admin");
   // Kompyuterda menyu ichki sahifalarda ham ko‘rinadi: saqlanmagan o‘zgarish bo‘lsa, avval so‘raladi.
   const leave = async (then: () => void) => {
     if (guardRef.current && !(await guardRef.current())) return;
@@ -98,6 +119,8 @@ function Shell() {
           {route.name === "deck" && <Deck lesson={route.lesson} />}
           {route.name === "quiz" && <Quiz lesson={route.lesson} />}
           {route.name === "admin" && <Admin initial={route.tab} />}
+          {route.name === "group" && <GroupScreen id={route.id} />}
+          {route.name === "pay" && <Pay />}
           {route.name === "edit" && <Editor lesson={route.lesson} />}
         </main>
       ) : (
@@ -115,12 +138,12 @@ function Shell() {
           {TABS.map(([id, icon, label]) => {
             const count = id === "words" ? home.due : id === "homework" ? pendingFixes : 0;
             return (
-              <button key={id} aria-current={tab === id && route?.name !== "admin" && route?.name !== "edit" ? "page" : undefined} onClick={() => leave(() => actions.setTab(id))}>
+              <button key={id} aria-current={tab === id && !inAdmin ? "page" : undefined} onClick={() => leave(() => actions.setTab(id))}>
                 <Icon name={icon} />{label}{count > 0 && <span className="badge">{Math.min(count, 99)}</span>}
               </button>
             );
           })}
-          {home.user.role === "admin" && <button className="desk" aria-current={route?.name === "admin" || route?.name === "edit" ? "page" : undefined}
+          {home.user.role === "admin" && <button className="desk" aria-current={inAdmin ? "page" : undefined}
             onClick={() => route?.name !== "admin" && leave(() => { setStack([{ name: "admin" }]); scroll.current = [0]; window.scrollTo(0, 0); })}><Icon name="settings" />Boshqaruv</button>}
         </div>
         <div className="side-foot desk"><span><Icon name="flame" size={18} />{home.user.streak} kun</span><span><Icon name="star" size={18} />{home.user.xp} ball</span><FullscreenButton /></div>
