@@ -49,7 +49,7 @@ function Session({ items: initial }: { items: VoiceItem[] }) {
   const [draft, setDraft] = useState<{ file: File; url: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => () => { if (draft) URL.revokeObjectURL(draft.url); }, [draft]);
-  useEffect(() => hush, [at]);
+  useEffect(() => () => { hush(); }, [at]);
 
   const item = items[at];
   if (!item) return (

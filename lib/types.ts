@@ -29,3 +29,6 @@ export type Lesson = {
 export type VoiceItem = { key: string; kind: "word" | "phrase" | "example"; word?: number; hanzi: string; pinyin: string; translation: string; audio: string | null };
 export type VoiceLesson = { id: number; title: string; hanzi: string; items: VoiceItem[] };
 export type Reward = { xp: number; streak: number };
+export const PRACTICE_KINDS = ["tone", "listen", "speak", "write"] as const;
+export type PracticeKind = (typeof PRACTICE_KINDS)[number];
+export type PracticeWord = Pick<Word, "id" | "hanzi" | "pinyin" | "translation" | "audio">;

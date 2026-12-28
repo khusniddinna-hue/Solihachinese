@@ -41,6 +41,7 @@ Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funks
 - `app/api/**`: server so'rovlari. `lib/route.ts` dagi `userRoute` / `adminRoute` Telegram imzosini (`lib/auth.ts`) tekshiradi; har bir yangi yo'l shulardan foydalansin.
 - `components/`: ekranlar. `App.tsx` navigatsiya, `tabs.tsx` pastki menyu bo'limlari, `Admin.tsx` va `Editor.tsx` o'qituvchi qismi.
 - Kompyuter ko'rinishi: eni 960px dan keng oynada menyu chapga o'tadi va sahifalar ustunlarga bo'linadi (`app/globals.css` oxiridagi `@media`). `.desk` faqat kompyuterda, `.phone` faqat telefonda ko'rinadi. Har bir yangi ekranni ikkala ko'rinishda tekshiring.
+- Mashqlar: `Practice.tsx` (ohang va tinglash), `Speaking.tsx` (talaffuz), `Writing.tsx` (barmoq bilan yozish). Savollarni `lib/drills.ts` tuzadi, ovoz chizig‘ini `lib/pitch.ts` hisoblaydi. O‘quvchining talaffuz yozuvi serverga yuborilmaydi.
 - `db/schema.sql` jadvallar (takror ishga tushirish xavfsiz), `db/content.mjs` boshlang'ich HSK 1 darslari (faqat bo'sh bazaga yoziladi).
 - `scripts/assets.mjs`: talaffuz va iyeroglif chiziqlari fayllarini build oldidan tayyorlaydi.
 - Bot xabarlari: `lib/bot.ts` dagi `notify` (bitta odamga) va `broadcast` (ko'pchilikka, `bot_log` bir xabarni ikki marta yubormaydi). Tugma manzili `/?go=...`, uni `App.tsx` dagi `startRoute` ochadi. Kunlik eslatma: `app/api/cron/daily`, vaqti `vercel.json` da (UTC), `CRON_SECRET` bilan himoyalangan.

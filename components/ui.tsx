@@ -2,12 +2,13 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/speech";
 import { haptic, supports, tg } from "@/lib/telegram";
-import type { Home } from "@/lib/types";
+import type { Home, PracticeKind } from "@/lib/types";
 import { Icon } from "./icons";
 
 export type Route =
   | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" }
   | { name: "deck"; lesson?: number } | { name: "quiz"; lesson: number }
+  | { name: "practice"; kind: PracticeKind; lesson?: number; word?: number }
   | { name: "admin"; tab?: "homework" | "lessons" | "students" | "bot" } | { name: "edit"; lesson: number }
   | { name: "voice"; lesson?: number | "all" };
 export type Tab = "home" | "words" | "homework" | "rank" | "profile";

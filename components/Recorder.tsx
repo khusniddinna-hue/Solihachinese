@@ -6,7 +6,7 @@ import { useApp } from "./ui";
 
 const LIMIT = 180; // soniya
 
-export default function Recorder({ onDone, label = "Ovoz yozish", disabled, big }: { onDone(f: File): void; label?: string; disabled?: boolean; big?: boolean }) {
+export default function Recorder({ onDone, label = "Ovoz yozish", disabled, limit = LIMIT, big }: { onDone(f: File): void; label?: string; disabled?: boolean; limit?: number; big?: boolean }) {
   const { toast } = useApp();
   const [seconds, setSeconds] = useState(-1);
   const rec = useRef<MediaRecorder | null>(null);
@@ -15,10 +15,10 @@ export default function Recorder({ onDone, label = "Ovoz yozish", disabled, big 
 
   useEffect(() => {
     if (seconds < 0) return;
-    if (seconds >= LIMIT) return stop();
+    if (seconds >= limit) return stop();
     const t = setTimeout(() => setSeconds((s) => (s < 0 ? s : s + 1)), 1000);
     return () => clearTimeout(t);
-  }, [seconds]);
+  }, [seconds, limit]);
   useEffect(() => { cancelled.current = false; return () => { cancelled.current = true; stop(); }; }, []);
 
   const start = async () => {
