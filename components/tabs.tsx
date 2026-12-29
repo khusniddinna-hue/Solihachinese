@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { supports, tg } from "@/lib/telegram";
+import { savedTheme, saveTheme } from "@/lib/theme";
 import type { LessonCard, SubmissionStatus } from "@/lib/types";
 import { Certificates, Invite, Subscription } from "./Extras";
 import { Corner, Cup, Lantern, Loop, Panda, PandaFace, Spark, Star, Trail } from "./art";
@@ -205,6 +206,7 @@ export function RankTab() {
 export function ProfileTab() {
   const { home: { user, units, group }, push, refresh } = useApp();
   const { busy, run } = useAction();
+  const [theme, setTheme] = useState(savedTheme);
   const toggle = () => run(async () => {
     const notify = !user.notify;
     // Bot orqali emas, havola orqali kirganlarga bot yoza olishi uchun Telegram ruxsati kerak
@@ -242,6 +244,9 @@ export function ProfileTab() {
       <section className="card row"><span className="grow"><h3>Bot xabarlari</h3>
         <span className="muted small">{user.role === "admin" ? "Yangi odam ruxsat so‘raganda va vazifa topshirilganda xabar keladi" : "Yangi dars va so‘z takrorlash eslatmasi"}</span></span>
         <button className="switch" role="switch" aria-label="Bot xabarlari" aria-checked={user.notify} disabled={busy} onClick={toggle} /></section>
+      <section className="card col"><div><h3>Ko‘rinish</h3>
+        <span className="muted small">{theme === "auto" ? "Telegram mavzusiga qarab o‘zi almashadi" : theme === "dark" ? "Ilova doim tungi rejimda ochiladi" : "Ilova doim yorug‘ rejimda ochiladi"}</span></div>
+        <Segmented value={theme} options={[["light", "Yorug‘"], ["dark", "Tungi"], ["auto", "Avtomatik"]]} onChange={(v) => { setTheme(v); saveTheme(v); }} /></section>
       <div className="duo"><Certificates /><Invite /></div>
       {user.role === "admin" && <button className="btn phone" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}
     </>

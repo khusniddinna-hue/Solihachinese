@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic, supports, tg } from "@/lib/telegram";
+import { applyTheme } from "@/lib/theme";
 import type { Home, Locked } from "@/lib/types";
 import Admin from "./Admin";
 import { GroupScreen } from "./AdminGroups";
@@ -41,11 +42,7 @@ export default function App() {
     const app = tg();
     setInside(!!app?.initData);
     if (!app) return;
-    const theme = () => {
-      document.documentElement.dataset.theme = app.colorScheme;
-      const bg = app.colorScheme === "dark" ? "#171314" : "#f5f3f3";
-      if (supports("6.1")) { app.setHeaderColor(bg); app.setBackgroundColor(bg); }
-    };
+    const theme = () => applyTheme();
     theme();
     app.onEvent("themeChanged", theme);
     app.ready();
