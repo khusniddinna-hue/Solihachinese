@@ -39,6 +39,7 @@ Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funks
 ## Tuzilishi
 
 - `app/api/**`: server so'rovlari. `lib/route.ts` dagi `userRoute` / `adminRoute` Telegram imzosini (`lib/auth.ts`) tekshiradi; har bir yangi yo'l shulardan foydalansin.
+- Kirish ruxsati: `users.access` (`new`, `pending`, `approved`, `denied`), qarorni faqat `lib/entry.ts` dagi `decide` o'zgartiradi. `userRoute` ruxsati yo'q odamga 403 qaytaradi. `guestRoute` ruxsatsiz odamga ham ochiq, uni faqat ruxsat so'rash yo'llarida ishlating (`/api/home`, `/api/access`, `/api/invite` POST). Guruh havolasi ruxsatni o'zi ochadi, do'st taklifi ochmaydi, `denied` odam havola bilan ham kira olmaydi. Ommaviy xabar yuboradigan so'rovlarga `access = 'approved'` shartini qo'shing.
 - `components/`: ekranlar. `App.tsx` navigatsiya, `tabs.tsx` pastki menyu bo'limlari, `Admin.tsx` va `Editor.tsx` o'qituvchi qismi.
 - Kompyuter ko'rinishi: eni 960px dan keng oynada menyu chapga o'tadi va sahifalar ustunlarga bo'linadi (`app/globals.css` oxiridagi `@media`). `.desk` faqat kompyuterda, `.phone` faqat telefonda ko'rinadi. Har bir yangi ekranni ikkala ko'rinishda tekshiring.
 - Mashqlar: `Practice.tsx` (ohang va tinglash), `Speaking.tsx` (talaffuz), `Writing.tsx` (barmoq bilan yozish). Savollarni `lib/drills.ts` tuzadi, ovoz chizig‘ini `lib/pitch.ts` hisoblaydi. O‘quvchining talaffuz yozuvi serverga yuborilmaydi.

@@ -1,7 +1,7 @@
 import { HttpError } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { FRIEND_XP, INVITER_XP, inviteLink } from "@/lib/invite";
-import { text, userRoute } from "@/lib/route";
+import { guestRoute, text, userRoute } from "@/lib/route";
 
 export const GET = userRoute(async ({ user }) => {
   const [[row], link] = await Promise.all([
@@ -12,16 +12,21 @@ export const GET = userRoute(async ({ user }) => {
   return { ...row, link, inviter_xp: INVITER_XP, friend_xp: FRIEND_XP };
 });
 
-/** Taklif havolasi bilan kirgan o‘quvchini do‘stiga yoki guruhiga bog‘laydi. */
-export const POST = userRoute(async ({ req, user }) => {
+/**
+ * Taklif havolasi bilan kirgan o‘quvchini do‘stiga yoki guruhiga bog‘laydi.
+ * Guruh havolasini o‘qituvchi beradi, shuning uchun u kirish ruxsatini ham ochadi. Do‘st taklifi ochmaydi.
+ */
+export const POST = guestRoute(async ({ req, user }) => {
   const code = text((await req.json()).code, 40);
   const sql = db();
   if (user.role === "admin") return { message: "" };
   if (code.startsWith("g")) {
     const [group] = await sql`select id, title from groups where code = ${code.slice(1)}`;
     if (!group) throw new HttpError(404, "Guruh havolasi eskirgan. O‘qituvchidan yangisini so‘rang.");
-    if (user.group_id === group.id) return { message: "" };
-    const joined = await sql`update users set group_id = ${group.id} where id = ${user.id} and group_id is null returning id`;
+    if (user.access === "denied") throw new HttpError(403, "O‘qituvchi sizga ilovaga kirishni yopgan.");
+    if (user.group_id === group.id && user.access === "approved") return { message: "" };
+    const joined = await sql`update users set group_id = ${group.id}, access = 'approved'
+      where id = ${user.id} and (group_id is null or group_id = ${group.id}) and access <> 'denied' returning id`;
     if (!joined.length) throw new HttpError(409, "Siz boshqa guruhdasiz. Guruhni o‘qituvchi almashtira oladi.");
     return { message: `"${group.title}" guruhiga qo‘shildingiz` };
   }

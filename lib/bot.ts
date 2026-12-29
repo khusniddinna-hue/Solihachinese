@@ -1,4 +1,4 @@
-import { botToken } from "./auth";
+import { botToken, webhookSecret } from "./auth";
 import { db } from "./db";
 
 class TelegramError extends Error {
@@ -20,17 +20,38 @@ export async function telegram<T = unknown>(method: string, body: object = {}): 
 export const appUrl = () =>
   process.env.APP_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
 
+type Hook = { url: string; allowed_updates?: string[] };
+export const hookUrl = () => `${appUrl()}/api/telegram`;
+export const getHook = () => telegram<Hook>("getWebhookInfo");
+export const setHook = () =>
+  telegram("setWebhook", { url: hookUrl(), secret_token: webhookSecret(), allowed_updates: ["message", "callback_query"] });
+
+/** Chatdagi tugmalar ishlaydimi. Bot oldinroq, tugmalarsiz ulangan bo‘lsa, ulanishni o‘zi yangilaydi. */
+export async function choicesWork() {
+  try {
+    const hook = await getHook();
+    if (!appUrl() || hook.url !== hookUrl()) return false;
+    if (!hook.allowed_updates?.includes("callback_query")) await setHook();
+    return true;
+  } catch (e) {
+    console.warn("webhook:", (e as Error).message);
+    return false;
+  }
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** `go`: tugma ilovaning qaysi sahifasini ochadi (components/App.tsx dagi startRoute). */
-type Link = { button?: string; go?: string };
+type Link = { button?: string; go?: string; choices?: { text: string; callback_data: string }[] };
+// `choices`: chatning o‘zida bosiladigan tugmalar, javobini app/api/telegram qabul qiladi.
 
 /** Hech qachon xato bermaydi: o‘quvchi botni ochmagan yoki bloklagan bo‘lsa, unga boshqa ommaviy xabar yuborilmaydi. */
-export async function notify(chatId: string, text: string, { button = "Ilovani ochish", go }: Link = {}) {
+export async function notify(chatId: string, text: string, { button = "Ilovani ochish", go, choices }: Link = {}) {
   const url = appUrl() && `${appUrl()}/${go ? `?go=${go}` : ""}`;
+  const keyboard = [...(choices ? [choices] : []), ...(url ? [[{ text: button, web_app: { url } }]] : [])];
   const send = () => telegram("sendMessage", {
     chat_id: chatId, text,
-    ...(url && { reply_markup: { inline_keyboard: [[{ text: button, web_app: { url } }]] } }),
+    ...(keyboard.length && { reply_markup: { inline_keyboard: keyboard } }),
   });
   try {
     await send().catch(async (e) => {

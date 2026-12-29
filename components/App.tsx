@@ -2,11 +2,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { haptic, supports, tg } from "@/lib/telegram";
-import type { Home } from "@/lib/types";
+import type { Home, Locked } from "@/lib/types";
 import Admin from "./Admin";
 import { GroupScreen } from "./AdminGroups";
 import Deck from "./Deck";
 import Editor from "./Editor";
+import Gate from "./Gate";
 import { Icon, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
 import Pay from "./Pay";
@@ -25,6 +26,7 @@ function startRoute(): Route[] {
   const [page, id] = (new URLSearchParams(window.location.search).get("go") ?? "").split("-");
   if (page === "takrorlash") return [{ name: "deck" }];
   if (page === "tekshirish") return [{ name: "admin", tab: "homework" }];
+  if (page === "ruxsat") return [{ name: "admin", tab: "students" }];
   if (page === "tolov") return [{ name: "admin", tab: "pay" }];
   if (page === "obuna") return [{ name: "pay" }];
   if (page === "lesson" && Number(id)) return [{ name: "lesson", id: Number(id) }];
@@ -62,7 +64,7 @@ export default function App() {
 }
 
 function Shell() {
-  const { data: home, error, reload } = useApi<Home>("home");
+  const { data: home, error, reload } = useApi<Home | Locked>("home");
   const [tab, setTabState] = useState<Tab>("home");
   const [stack, setStack] = useState<Route[]>(startRoute);
   const [message, setMessage] = useState("");
@@ -107,6 +109,8 @@ function Shell() {
   }, [ready, actions, reload]);
 
   if (!home) return <div className="shell"><main className="screen"><Loading error={error} retry={reload} /></main></div>;
+  const toast = message && <div className="toast" role="status">{message}</div>;
+  if ("locked" in home) return <><main className="screen"><Gate state={home} reload={reload} toast={actions.toast} /></main>{toast}</>;
   // Obunasiz yopiq dars o‘rniga to‘lov sahifasi ochiladi (bot xabaridagi tugma bilan kirganda ham).
   const isLocked = (r: Route) => {
     const id = r.name === "lesson" ? r.id : "lesson" in r ? r.lesson : undefined;
@@ -162,7 +166,7 @@ function Shell() {
         </div>
         <div className="side-foot desk"><span><Icon name="flame" size={18} />{home.user.streak} kun</span><span><Icon name="star" size={18} />{home.user.xp} ball</span><FullscreenButton /></div>
       </nav>
-      {message && <div className="toast" role="status">{message}</div>}
+      {toast}
     </div></AppContext>
   );
 }

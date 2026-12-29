@@ -1,4 +1,5 @@
 import { HttpError, requireAdmin, requireUser } from "./auth";
+import { canEnter } from "./entry";
 import type { User } from "./types";
 
 type Ctx = { params: Promise<Record<string, string>> };
@@ -15,7 +16,16 @@ const wrap = (guard: (req: Request) => Promise<User>, fn: Handler) => async (req
   }
 };
 
-export const userRoute = (fn: Handler) => wrap(requireUser, fn);
+async function requireEntry(req: Request) {
+  const user = await requireUser(req);
+  if (!canEnter(user)) throw new HttpError(403, "Ilovaga kirish uchun o‘qituvchi ruxsati kerak.");
+  return user;
+}
+
+/** Kirish ruxsati bor o‘quvchi va o‘qituvchi uchun. Yangi yo‘llar shundan foydalansin. */
+export const userRoute = (fn: Handler) => wrap(requireEntry, fn);
+/** Ruxsati hali yo‘q odamga ham ochiq: faqat ruxsat so‘rash uchun. Dars ma’lumotini bermang. */
+export const guestRoute = (fn: Handler) => wrap(requireUser, fn);
 export const adminRoute = (fn: Handler) => wrap(requireAdmin, fn);
 
 export function intParam(value: unknown) {

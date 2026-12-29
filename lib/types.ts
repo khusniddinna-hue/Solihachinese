@@ -1,8 +1,12 @@
 export type User = {
   id: string; first_name: string; last_name: string; username: string | null; photo_url: string | null;
   role: "student" | "admin"; xp: number; streak: number; best_streak: number; last_active: string | null; notify: boolean;
-  group_id: number | null; paid_until: string | null;
+  group_id: number | null; paid_until: string | null; access: Access;
 };
+/** Kirish ruxsati: new = hali so‘ramagan, pending = javob kutyapti, denied = rad etilgan yoki qaytarib olingan. */
+export type Access = "new" | "pending" | "approved" | "denied";
+/** Ruxsati yo‘q odamga /api/home darslar o‘rniga shuni qaytaradi. */
+export type Locked = { locked: Exclude<Access, "approved">; first_name: string };
 export type LessonCard = {
   id: number; unit_id: number; title: string; hanzi: string; summary: string; published: boolean;
   has_video: boolean; has_homework: boolean; words: number; questions: number;

@@ -130,6 +130,10 @@ create table if not exists voices (
   created_at timestamptz not null default now()
 );
 
+-- Ilovaga kirish ruxsati (lib/entry.ts). Ustun qo'shilganda bor o'quvchilar 'approved' bo'lib qoladi, keyingi yangilar 'new' dan boshlaydi.
+alter table users add column if not exists access text not null default 'approved' check (access in ('new', 'pending', 'approved', 'denied'));
+alter table users alter column access set default 'new';
+
 -- Supabase'ning ochiq API'sidan himoya: jadvallarga faqat server ulanadi.
 alter table users enable row level security;
 alter table units enable row level security;
