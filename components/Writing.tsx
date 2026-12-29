@@ -37,12 +37,12 @@ export default function Writing({ words, onDone }: { words: PracticeWord[]; onDo
       <Segmented value={mode} options={[["guide", "Namuna ustidan"], ["memory", "Yoddan"]]} onChange={setMode} />
       {complete
         ? <div className="result" style={{ flex: "none", minHeight: 300 }}>
-            <div className="squares">{chars.map((c, i) => <Tian key={i} size={Math.min(120, Math.floor(300 / chars.length) - 8)}>{c}</Tian>)}</div>
+            <div className="squares">{chars.map((c, i) => <Tian key={i} grid size={Math.min(120, Math.floor(300 / chars.length) - 8)}>{c}</Tian>)}</div>
             <h2 style={{ color: "var(--jade)" }}>{mistakes ? `Yozdingiz! Xato chiziqlar: ${mistakes} ta` : "Xatosiz yozdingiz!"}</h2>
           </div>
         : <>
             <Pad key={`${word.id}-${at}`} char={chars[at]} guide={mode === "guide"} onMistake={() => { haptic.error(); setMistakes((n) => n + 1); }} onDone={charDone} />
-            {chars.length > 1 && <div className="squares">{chars.map((c, i) => <span key={i} className={`tian${i === at ? " on" : ""}`} style={{ "--s": "48px" } as React.CSSProperties}><span>{i < at || mode === "guide" ? c : ""}</span></span>)}</div>}
+            {chars.length > 1 && <div className="squares">{chars.map((c, i) => <span key={i} className={`tian grid${i === at ? " on" : ""}`} style={{ "--s": "48px" } as React.CSSProperties}><span>{i < at || mode === "guide" ? c : ""}</span></span>)}</div>}
           </>}
       <button className={`btn${complete ? "" : " plain"}`} onClick={next}>{index + 1 === words.length ? "Tugatish" : complete ? "Keyingi so‘z" : "O‘tkazib yuborish"}</button>
     </>
@@ -107,7 +107,7 @@ function Pad({ char, guide, onMistake, onDone }: { char: string; guide: boolean;
 
   return (
     <>
-      <span className="tian pad" style={{ "--s": `${size}px` } as React.CSSProperties}><span ref={box} /></span>
+      <span className="tian grid pad" style={{ "--s": `${size}px` } as React.CSSProperties}><span ref={box} /></span>
       {state === "failed"
         ? <button className="btn soft" onClick={() => setTries(tries + 1)}>Yuklab bo‘lmadi. Qayta urinish</button>
         : <button className="btn soft" disabled={state !== "ready"} onClick={show}><Icon name="eye" size={20} />Qanday yozilishini ko‘rsatish</button>}

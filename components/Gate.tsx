@@ -3,7 +3,18 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Locked } from "@/lib/types";
-import { Tian } from "./ui";
+import { Lantern, Panda, Spark, Star, Trail } from "./art";
+
+/** Darslarga kirishdan oldingi sahifa: tepada panda, pastda oq kartada matn */
+export function Welcome({ glyph, children }: { glyph: string; children: React.ReactNode }) {
+  return (
+    <main className="welcome">
+      <div className="welcome-art"><Trail /><Lantern /><Star x="14%" y="30%" /><Spark x="24%" y="16%" size={22} /><Star x="80%" y="58%" size={18} /><Spark x="10%" y="62%" />
+        <div className="welcome-panda"><Panda /><span className="bubble zh">{glyph}</span></div></div>
+      <div className="welcome-card">{children}</div>
+    </main>
+  );
+}
 
 /** Kirish ruxsati yo‘q odam darslar o‘rniga shu sahifani ko‘radi. */
 export default function Gate({ state, reload, toast }: { state: Locked; reload(): Promise<void>; toast(text: string): void }) {
@@ -28,15 +39,14 @@ export default function Gate({ state, reload, toast }: { state: Locked; reload()
     } catch (e) { haptic.error(); toast((e as Error).message); } finally { setBusy(false); }
   };
   return (
-    <div className="empty">
-      <Tian size={96} sealed={locked === "new"}>{locked === "new" ? "门" : locked === "pending" ? "等" : "关"}</Tian>
+    <Welcome glyph={locked === "new" ? "你好" : locked === "pending" ? "等一下" : "关"}>
       {locked === "new" && <><h1>Salom, {state.first_name}!</h1>
         <p>Soliha Chinese darslari o‘qituvchi ruxsati bilan ochiladi. So‘rov yuboring, o‘qituvchi javob bergach darslar ochiladi.</p>
-        <button className="btn" style={{ maxWidth: 320 }} disabled={busy} onClick={ask}>Ruxsat so‘rash</button></>}
+        <button className="btn" disabled={busy} onClick={ask}>Ruxsat so‘rash</button></>}
       {locked === "pending" && <><h1>So‘rovingiz yuborildi</h1>
         <p>O‘qituvchi ruxsat berishi bilan darslar shu yerda ochiladi. Ilovani yopib tursangiz ham bo‘ladi.</p></>}
       {locked === "denied" && <><h1>Ilova siz uchun yopiq</h1>
         <p>O‘qituvchi kirishga ruxsat bermagan. Bu xato deb o‘ylasangiz, o‘qituvchingizga yozing.</p></>}
-    </div>
+    </Welcome>
   );
 }

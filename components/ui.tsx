@@ -3,7 +3,8 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/speech";
 import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home, PracticeKind } from "@/lib/types";
-import { Icon } from "./icons";
+import { Corner, Loop, Panda, PandaFace, Spark, Star } from "./art";
+import { Icon, type IconName } from "./icons";
 
 export type Route =
   | { name: "lesson"; id: number; tab?: "lesson" | "words" | "quiz" | "homework" }
@@ -33,14 +34,15 @@ export function useAction() {
   return { busy, run };
 }
 
-export function Tian({ children, size = 52, sealed }: { children: React.ReactNode; size?: number; sealed?: boolean }) {
-  return <span className={`tian${sealed ? " sealed" : ""}`} style={{ "--s": `${size}px` } as React.CSSProperties}><span>{children}</span></span>;
+/** Iyeroglif doirasi. `grid`: husnixat katagi (yozish mashqlari va kartochkalarda), `sealed`: tugagan darsning qizil muhri. */
+export function Tian({ children, size = 58, sealed, grid }: { children: React.ReactNode; size?: number; sealed?: boolean; grid?: boolean }) {
+  return <span className={`tian${sealed ? " sealed" : ""}${grid ? " grid" : ""}`} style={{ "--s": `${size}px` } as React.CSSProperties}><span>{children}</span></span>;
 }
 
 export function Squares({ text, max = 104 }: { text: string; max?: number }) {
   const chars = [...text];
   const size = Math.min(max, Math.floor(290 / Math.min(chars.length, 4)) - 6);
-  return <div className="squares">{chars.map((c, i) => <Tian key={i} size={size}>{c}</Tian>)}</div>;
+  return <div className="squares">{chars.map((c, i) => <Tian key={i} size={size} grid>{c}</Tian>)}</div>;
 }
 
 export function Sound({ word, size = 22 }: { word: { hanzi: string; pinyin: string; audio?: string | null }; size?: number }) {
@@ -90,13 +92,39 @@ export function FullscreenButton() {
 export function Header({ title, children }: { title: string; children?: React.ReactNode }) {
   const { pop } = useApp();
   return (
-    <header className="head" style={{ marginLeft: -10 }}>
-      <button className="icon-btn" aria-label="Orqaga" onClick={pop}><Icon name="back" /></button>
+    <header className="head">
+      <button className="icon-btn round" aria-label="Orqaga" onClick={pop}><Icon name="back" /></button>
       <h2 className="grow clip">{title}</h2>
       {children}
       <FullscreenButton />
     </header>
   );
+}
+
+/** Pandaning yuzi va iyeroglifli "gap" bulutchasi */
+export function Mascot({ glyph }: { glyph: string }) {
+  return <span className="mascot"><PandaFace size={120} /><span className="bubble zh">{glyph}</span></span>;
+}
+
+/** Mashq yoki test natijasi: o‘tsa muhr bosiladi, o‘tmasa 加油 (olg‘a) */
+export function Cheer({ passed }: { passed: boolean }) {
+  if (!passed) return <Mascot glyph="加油" />;
+  return <span className="cheer"><Star x="2%" y="22%" size={26} /><Spark x="14%" y="58%" /><Spark x="84%" y="8%" size={20} /><Panda /><span className="stamp"><Tian size={92} sealed>好</Tian></span></span>;
+}
+
+export type Tone = "gold" | "jade" | "red" | "gray";
+/** Burchagi rangli kichik karta: belgi, nom va katta son */
+export function Stat({ icon, label, value, tone, onClick }: { icon: IconName; label: string; value: React.ReactNode; tone: Tone; onClick?: () => void }) {
+  const Box = onClick ? "button" : "div";
+  return <Box className={`stat ${tone}`} onClick={onClick}><Corner /><Icon name={icon} size={26} /><span className="stat-label">{label}</span><b className="num">{value}</b></Box>;
+}
+
+/** Qatorning o‘ng tomonidagi doira tugmacha */
+export const Dot = ({ icon = "arrow", tone = "" }: { icon?: IconName; tone?: "" | "red" | "jade" }) => <span className={`dot ${tone}`}><Icon name={icon} size={20} /></span>;
+
+/** Qora karta: ustiga bosilsa mashq boshlanadi */
+export function Night({ title, text, onClick }: { title: string; text: string; onClick(): void }) {
+  return <button className="night" onClick={onClick}><Loop /><span className="night-text"><b>{title}</b><span>{text}</span></span><span className="ring"><Icon name="arrow" size={24} /></span></button>;
 }
 
 export function Avatar({ user, size = 44 }: { user: { first_name: string; photo_url: string | null }; size?: number }) {
@@ -125,7 +153,7 @@ export function Loading({ error, retry }: { error?: string; retry?: () => void }
 }
 
 export function Empty({ glyph, title, text, children }: { glyph: string; title: string; text: string; children?: React.ReactNode }) {
-  return <div className="empty"><Tian size={76}>{glyph}</Tian><h2>{title}</h2><p>{text}</p>{children}</div>;
+  return <div className="empty"><Mascot glyph={glyph} /><h2>{title}</h2><p>{text}</p>{children}</div>;
 }
 
 export function Sheet({ onClose, children }: { onClose(): void; children: React.ReactNode }) {

@@ -4,7 +4,7 @@ import { api, useApi } from "@/lib/client";
 import { haptic } from "@/lib/telegram";
 import type { Lesson, Question, Reward } from "@/lib/types";
 import { Icon } from "./icons";
-import { Header, Loading, Tian, useApp, useKeys } from "./ui";
+import { Cheer, Header, Loading, useApp, useKeys } from "./ui";
 
 type Result = Reward & { percent: number; right: number; total: number; completed: boolean };
 const hanzi = (s: string) => /\p{Script=Han}/u.test(s);
@@ -41,7 +41,7 @@ export default function Quiz({ lesson }: { lesson: number }) {
     return (
       <><Header title="Natija" />
         <div className="result">
-          <span className={passed ? "stamp" : ""}><Tian size={132} sealed={passed}>{passed ? "好" : "加"}</Tian></span>
+          <Cheer passed={passed} />
           <h1>{passed ? (result.completed ? "Dars yakunlandi, muhr sizniki!" : "Zo‘r natija!") : "Yana bir urinib ko‘ring"}</h1>
           <p className="muted num">{result.total} tadan {result.right} tasi to‘g‘ri ({result.percent}%){result.xp > 0 && `, +${result.xp} ball`}</p>
           {!passed && <p className="muted">Darsni yakunlash uchun 70% kerak. So‘zlarni bir takrorlab oling.</p>}

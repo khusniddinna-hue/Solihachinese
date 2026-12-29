@@ -6,7 +6,7 @@ const paths = {
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.5 3.8-5 7.5-5s6.7 1.5 7.5 5",
   sound: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11",
   back: "M14.5 5l-7 7 7 7", next: "M9.5 5l7 7-7 7", up: "M6 14.5l6-6 6 6", down: "M6 9.5l6 6 6-6",
-  check: "M5 12.5l4.5 4.5L19 7.5", x: "M6.5 6.5l11 11M17.5 6.5l-11 11", plus: "M12 5v14M5 12h14",
+  arrow: "M4 12h16M14 6l6 6-6 6", check: "M5 12.5l4.5 4.5L19 7.5", x: "M6.5 6.5l11 11M17.5 6.5l-11 11", plus: "M12 5v14M5 12h14",
   flame: "M12 3c.5 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.2-5 .3 1.5 1 2.3 1.8 2.5C10 8.5 10.5 5.5 12 3z",
   star: "M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7 9.6 9z",
   mic: "M12 4a2.5 2.5 0 0 0-2.5 2.5v5a2.5 2.5 0 0 0 5 0v-5A2.5 2.5 0 0 0 12 4zM6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3",
@@ -18,19 +18,10 @@ const paths = {
 };
 export type IconName = keyof typeof paths;
 
-export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
+export function Icon({ name, size = 24, solid }: { name: IconName; size?: number; solid?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={solid ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={paths[name]} />
-    </svg>
-  );
-}
-
-/** 窗棂: Xitoy derazasi panjarasi */
-export function Lattice({ size = 210 }: { size?: number }) {
-  return (
-    <svg className="lattice" width={size} height={size} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-      <path d="M2 2h96v96H2zM10 10h80v80H10zM2 26h24V2M74 2v24h24M98 74H74v24M26 98V74H2M26 10v16H10M90 26H74V10M74 90V74h16M10 74h16v16M34 10v24H10M66 10v24h24M66 90V66h24M34 90V66H10M34 34h32v32H34zM42 42h16v16H42zM50 10v24M50 66v24M10 50h24M66 50h24M50 34v8M50 58v8M34 50h8M58 50h8" />
     </svg>
   );
 }

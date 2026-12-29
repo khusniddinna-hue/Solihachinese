@@ -5,15 +5,16 @@ import { haptic, tg } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
 import { parsePhrase, voiceKey } from "@/lib/voice";
 import Homework from "./Homework";
+import { Panda, Spark, Star, Trail } from "./art";
 import { Icon } from "./icons";
 import { PracticeTiles } from "./Practice";
 import Strokes from "./Strokes";
-import { Header, Loading, Segmented, Sheet, Sound, Tian, useAction, useApp } from "./ui";
+import { FullscreenButton, Header, Loading, Mascot, Night, Segmented, Sheet, Sound, useAction, useApp } from "./ui";
 
 type Part = "lesson" | "words" | "quiz" | "homework";
 
 export default function LessonScreen({ id, initial = "lesson", onPart }: { id: number; initial?: Part; onPart(p: Part): void }) {
-  const { push, toast, refresh } = useApp();
+  const { push, pop, toast, refresh } = useApp();
   const { data: l, error, reload } = useApi<Lesson>(`lessons/${id}`);
   const [part, setPart] = useState<Part>(initial);
   useEffect(() => onPart(part));
@@ -36,7 +37,16 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
 
   return (
     <>
-      <Header title={l.title} />
+      <header className="lesson-top">
+        <Trail /><Panda /><Star x="17%" y="112px" size={18} /><Spark x="41%" y="122px" /><Spark x="90%" y="34px" size={20} />
+        <div className="row"><button className="icon-btn round" aria-label="Orqaga" onClick={pop}><Icon name="back" /></button><FullscreenButton />
+          <span className="bubble zh" aria-hidden>{l.hanzi || "字"}</span></div>
+        <h1>{l.title}</h1>
+        {(l.words.length > 0 || l.questions.length > 0) && <div className="facts num">
+          {l.words.length > 0 && <span><Icon name="cards" size={20} />{l.words.length} ta so‘z</span>}
+          {l.questions.length > 0 && <span><Icon name="check" size={20} />{l.questions.length} ta savol</span>}</div>}
+      </header>
+      <div className="lesson-body">
       {parts.length > 1 && <Segmented value={part} options={parts} onChange={setPart} />}
 
       {part === "lesson" && <div className={`split${l.words.length ? "" : " solo"}`}>
@@ -53,7 +63,7 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
       {part === "words" && <WordList lesson={id} words={l.words} onPractice={() => push({ name: "deck", lesson: id })} />}
 
       {part === "quiz" && <section className="card col" style={{ alignItems: "center", textAlign: "center", padding: "32px 20px", gap: 16 }}>
-        <Tian size={88} sealed={l.completed}>{l.completed ? "好" : "考"}</Tian>
+        <Mascot glyph={l.completed ? "好" : "考"} />
         <h2>{l.questions.length} ta savol</h2>
         <p className="muted">{l.quiz_best === null ? "Darsni yakunlash uchun kamida 70% to‘g‘ri javob kerak." : l.quiz_best >= 70 ? `Eng yaxshi natijangiz: ${l.quiz_best}%.` : `Eng yaxshi natijangiz ${l.quiz_best}%. Yakunlash uchun 70% kerak.`}</p>
         {!l.viewed && <p className="muted small">Avval "Dars" bo‘limini oxirigacha o‘qib chiqing, shunda dars to‘liq yakunlanadi.</p>}
@@ -61,6 +71,7 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
       </section>}
 
       {part === "homework" && <Homework lesson={l} onSent={() => { reload(); refresh(); }} />}
+      </div>
     </>
   );
 }
@@ -70,15 +81,14 @@ export function WordList({ lesson, words, onPractice }: { lesson: number; words:
   const [open, setOpen] = useState<Word | null>(null);
   return (
     <>
-      <button className="btn" onClick={onPractice}><Icon name="cards" size={20} />Kartochkalar bilan yodlash</button>
+      <Night title="So‘zlarni yodlash" text="Kartochkalar bilan mashq qiling" onClick={onPractice} />
       <PracticeTiles lesson={lesson} />
       <div className="list words">
         {words.map((w) => (
-          <div className="item" key={w.id} style={{ paddingRight: 6 }}>
-            <button className="grow" onClick={() => setOpen(w)}>
-              <span className="zh" style={{ fontSize: 24, lineHeight: 1.25 }}>{w.hanzi}</span>
-              <span className="small" style={{ color: "var(--red-ink)", marginLeft: 10 }}>{w.pinyin}</span>
-              <span className="muted small" style={{ display: "block" }}>{w.translation}</span>
+          <div className="item" key={w.id}>
+            <button className="grow row" onClick={() => setOpen(w)}>
+              <span className="zh word">{w.hanzi}</span>
+              <span className="grow"><h3>{w.pinyin}</h3><span className="muted small">{w.translation}</span></span>
             </button>
             <Sound word={w} />
           </div>

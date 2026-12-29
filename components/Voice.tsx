@@ -6,7 +6,7 @@ import { haptic } from "@/lib/telegram";
 import type { VoiceItem, VoiceLesson } from "@/lib/types";
 import { Icon } from "./icons";
 import Recorder from "./Recorder";
-import { Empty, Header, Loading, Tian, useAction, useApp } from "./ui";
+import { Cheer, Empty, Header, Loading, Tian, useAction, useApp } from "./ui";
 
 const KIND = { word: "So‘z", example: "Misol gap", phrase: "Darsdagi ibora" };
 const count = (items: VoiceItem[]) => items.filter((i) => i.audio).length;
@@ -54,7 +54,7 @@ function Session({ items: initial }: { items: VoiceItem[] }) {
   const item = items[at];
   if (!item) return (
     <><Header title="Ovoz yozish" />
-      <div className="result"><span className="stamp"><Tian size={120} sealed>好</Tian></span><h1>{items.length ? "Oxiriga yetdingiz" : "Hammasi yozilgan"}</h1>
+      <div className="result"><Cheer passed /><h1>{items.length ? "Oxiriga yetdingiz" : "Hammasi yozilgan"}</h1>
         {items.length > 0 && <p className="muted num">{items.length} tadan {count(items)} tasi sizning ovozingizda.</p>}</div>
       <button className="btn" onClick={pop}>Tayyor</button></>
   );
