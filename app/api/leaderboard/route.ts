@@ -6,7 +6,7 @@ export const GET = userRoute(async ({ req, user }) => {
   const params = new URL(req.url).searchParams;
   // O‘quvchi faqat o‘z guruhini, o‘qituvchi istalgan guruhni ko‘radi.
   const group = params.has("group") ? (user.role === "admin" ? intParam(params.get("group")) : user.group_id) : null;
-  const members = group ? sql`and u.group_id = ${group}` : sql``;
+  const members = sql`and u.access = 'approved' ${group ? sql`and u.group_id = ${group}` : sql``}`;
   const all = params.get("period") === "all";
   const scores = all
     ? sql`select u.id, u.xp from users u where u.role = 'student' and u.xp > 0 ${members}`

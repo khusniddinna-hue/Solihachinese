@@ -240,7 +240,7 @@ export function ProfileTab() {
         </section>
       </div>
       <section className="card row"><span className="grow"><h3>Bot xabarlari</h3>
-        <span className="muted small">{user.role === "admin" ? "O‘quvchi vazifa topshirganda xabar keladi" : "Yangi dars va so‘z takrorlash eslatmasi"}</span></span>
+        <span className="muted small">{user.role === "admin" ? "Yangi odam ruxsat so‘raganda va vazifa topshirilganda xabar keladi" : "Yangi dars va so‘z takrorlash eslatmasi"}</span></span>
         <button className="switch" role="switch" aria-label="Bot xabarlari" aria-checked={user.notify} disabled={busy} onClick={toggle} /></section>
       <div className="duo"><Certificates /><Invite /></div>
       {user.role === "admin" && <button className="btn phone" onClick={() => push({ name: "admin" })}><Icon name="settings" size={20} />Boshqaruv sahifasi</button>}

@@ -1,10 +1,12 @@
 import { freeLessons, getSettings, groupOf, hasAccess, inGroup } from "@/lib/access";
 import { db } from "@/lib/db";
-import { userRoute } from "@/lib/route";
-import type { LessonCard, Unit } from "@/lib/types";
+import { canEnter } from "@/lib/entry";
+import { guestRoute } from "@/lib/route";
+import type { LessonCard, Locked, Unit } from "@/lib/types";
 import { TODAY } from "@/lib/xp";
 
-export const GET = userRoute(async ({ user }) => {
+export const GET = guestRoute(async ({ user }) => {
+  if (!canEnter(user)) return { locked: user.access, first_name: user.first_name } as Locked;
   const sql = db();
   const admin = user.role === "admin";
   const settings = await getSettings();

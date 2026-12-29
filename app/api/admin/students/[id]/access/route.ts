@@ -1,12 +1,14 @@
 import { HttpError } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { decide } from "@/lib/entry";
 import { notifyPaid, settle } from "@/lib/payments";
 import { adminRoute, intParam, required } from "@/lib/route";
 
-/** Guruhga qo‘shish ({ group_id }) yoki obunani qo‘lda berish/to‘xtatish ({ days }, 0 = to‘xtatish). */
+/** Ilovaga kirish ruxsati ({ allow }), guruhga qo‘shish ({ group_id }) yoki obunani qo‘lda berish/to‘xtatish ({ days }, 0 = to‘xtatish). */
 export const POST = adminRoute(async ({ req, params }) => {
   const id = required(params.id, "Id");
   const b = await req.json();
+  if (b.allow !== undefined) { await decide(id, !!b.allow); return; }
   const sql = db();
   if (b.group_id !== undefined) {
     await sql`update users set group_id = ${b.group_id === null ? null : intParam(b.group_id)} where id = ${id}`;

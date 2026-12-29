@@ -41,14 +41,14 @@ export async function requireUser(req: Request): Promise<User> {
   const role = tg.username && admins.includes(tg.username.toLowerCase()) ? "admin" : "student";
   const sql = db();
   const [user] = await sql<User[]>`
-    insert into users (id, first_name, last_name, username, photo_url, role)
-    values (${tg.id}, ${tg.first_name ?? ""}, ${tg.last_name ?? ""}, ${tg.username ?? null}, ${tg.photo_url ?? null}, ${role})
+    insert into users (id, first_name, last_name, username, photo_url, role, access)
+    values (${tg.id}, ${tg.first_name ?? ""}, ${tg.last_name ?? ""}, ${tg.username ?? null}, ${tg.photo_url ?? null}, ${role}, ${role === "admin" ? "approved" : "new"})
     on conflict (id) do update set
       first_name = excluded.first_name, last_name = excluded.last_name, username = excluded.username,
       photo_url = excluded.photo_url, last_seen = now(),
       bot_blocked = users.bot_blocked and not ${!!tg.allows_write_to_pm},
       role = case when excluded.role = 'admin' then 'admin' else users.role end
-    returning id::text, first_name, last_name, username, photo_url, role, xp, streak, best_streak, last_active::text, notify, group_id, paid_until`;
+    returning id::text, first_name, last_name, username, photo_url, role, xp, streak, best_streak, last_active::text, notify, group_id, paid_until, access`;
   return user;
 }
 
