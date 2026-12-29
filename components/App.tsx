@@ -5,9 +5,10 @@ import { haptic, supports, tg } from "@/lib/telegram";
 import type { Home, Locked } from "@/lib/types";
 import Admin from "./Admin";
 import { GroupScreen } from "./AdminGroups";
+import { PandaFace } from "./art";
 import Deck from "./Deck";
 import Editor from "./Editor";
-import Gate from "./Gate";
+import Gate, { Welcome } from "./Gate";
 import { Icon, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
 import Pay from "./Pay";
@@ -15,7 +16,7 @@ import Practice from "./Practice";
 import Quiz from "./Quiz";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
 import Voice from "./Voice";
-import { AppContext, FullscreenButton, Loading, Tian, type Route, type Tab } from "./ui";
+import { AppContext, FullscreenButton, Loading, type Route, type Tab } from "./ui";
 
 const TABS: [Tab, IconName, string][] = [
   ["home", "book", "Darslar"], ["words", "cards", "So‘zlar"], ["homework", "pen", "Vazifalar"], ["rank", "trophy", "Reyting"], ["profile", "user", "Profil"],
@@ -55,10 +56,8 @@ export default function App() {
 
   if (inside === null) return <main className="screen"><Loading /></main>;
   if (!inside) return (
-    <main className="screen"><div className="empty">
-      <Tian size={96} sealed>中</Tian><h1>Soliha Chinese</h1>
-      <p>Bu ilova Telegram ichida ishlaydi. Uni Telegramdagi bot orqali oching.</p>
-    </div></main>
+    <Welcome glyph="你好"><h1>Soliha Chinese</h1>
+      <p>Bu ilova Telegram ichida ishlaydi. Uni Telegramdagi bot orqali oching.</p></Welcome>
   );
   return <Shell />;
 }
@@ -110,7 +109,7 @@ function Shell() {
 
   if (!home) return <div className="shell"><main className="screen"><Loading error={error} retry={reload} /></main></div>;
   const toast = message && <div className="toast" role="status">{message}</div>;
-  if ("locked" in home) return <><main className="screen"><Gate state={home} reload={reload} toast={actions.toast} /></main>{toast}</>;
+  if ("locked" in home) return <><Gate state={home} reload={reload} toast={actions.toast} />{toast}</>;
   // Obunasiz yopiq dars o‘rniga to‘lov sahifasi ochiladi (bot xabaridagi tugma bilan kirganda ham).
   const isLocked = (r: Route) => {
     const id = r.name === "lesson" ? r.id : "lesson" in r ? r.lesson : undefined;
@@ -151,7 +150,7 @@ function Shell() {
         </main>
       )}
       <nav className={`tabs${route ? " sub" : ""}`}>
-        <div className="brand desk"><Tian size={44} sealed>中</Tian><b>Soliha Chinese</b></div>
+        <div className="brand desk" title="Soliha Chinese"><PandaFace size={56} /></div>
         <div className="tab-list">
           {TABS.map(([id, icon, label]) => {
             const count = id === "words" ? home.due : id === "homework" ? pendingFixes : 0;
@@ -164,7 +163,7 @@ function Shell() {
           {home.user.role === "admin" && <button className="desk" aria-current={inAdmin ? "page" : undefined}
             onClick={() => route?.name !== "admin" && leave(() => { setStack([{ name: "admin" }]); scroll.current = [0]; window.scrollTo(0, 0); })}><Icon name="settings" />Boshqaruv</button>}
         </div>
-        <div className="side-foot desk"><span><Icon name="flame" size={18} />{home.user.streak} kun</span><span><Icon name="star" size={18} />{home.user.xp} ball</span><FullscreenButton /></div>
+        <div className="side-foot desk"><FullscreenButton /></div>
       </nav>
       {toast}
     </div></AppContext>

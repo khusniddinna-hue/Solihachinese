@@ -5,7 +5,7 @@ import { speak } from "@/lib/speech";
 import { haptic } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
 import { Icon } from "./icons";
-import { Empty, Header, Loading, Sound, Squares, Tian, useApp, useKeys } from "./ui";
+import { Cheer, Empty, Header, Loading, Sound, Squares, useApp, useKeys } from "./ui";
 
 export default function Deck({ lesson }: { lesson?: number }) {
   const { pop, refresh, toast } = useApp();
@@ -37,7 +37,7 @@ export default function Deck({ lesson }: { lesson?: number }) {
     return (
       <><Header title="Kartochkalar" />
         <div className="result">
-          <span className="stamp"><Tian size={120} sealed>好</Tian></span>
+          <Cheer passed />
           <h1>{total} ta so‘z takrorlandi</h1>
           <p className="muted">{missed.size ? `${missed.size} tasi qiyin bo‘ldi, ularni tezroq qayta so‘raymiz.` : "Hammasini birinchi urinishda bildingiz!"}{xp > 0 && ` +${xp} ball.`}</p>
         </div>

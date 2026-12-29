@@ -7,7 +7,7 @@ import { haptic } from "@/lib/telegram";
 import type { PracticeKind, PracticeWord, Reward } from "@/lib/types";
 import { Icon } from "./icons";
 import Speaking from "./Speaking";
-import { Empty, Header, Loading, Tian, useApp, useKeys } from "./ui";
+import { Cheer, Empty, Header, Loading, Tian, useApp, useKeys } from "./ui";
 import Writing from "./Writing";
 
 const KINDS: Record<PracticeKind, { glyph: string; label: string }> = {
@@ -17,12 +17,13 @@ const KINDS: Record<PracticeKind, { glyph: string; label: string }> = {
   write: { glyph: "写", label: "Qo‘lda yozish" },
 };
 
-export function PracticeTiles({ lesson }: { lesson?: number }) {
+/** Mashq tugmalari. `chips`: bosh sahifada yonga suriladigan bitta qator. */
+export function PracticeTiles({ lesson, chips }: { lesson?: number; chips?: boolean }) {
   const { push } = useApp();
   return (
-    <div className="tiles">
+    <div className={chips ? "chips" : "tiles"}>
       {(Object.keys(KINDS) as PracticeKind[]).map((kind) => (
-        <button key={kind} onClick={() => push({ name: "practice", kind, lesson })}><Tian size={44}>{KINDS[kind].glyph}</Tian>{KINDS[kind].label}</button>
+        <button key={kind} onClick={() => push({ name: "practice", kind, lesson })}><Tian size={46}>{KINDS[kind].glyph}</Tian>{KINDS[kind].label}</button>
       ))}
     </div>
   );
@@ -75,7 +76,7 @@ export default function Practice({ kind, lesson, word }: { kind: PracticeKind; l
     return (
       <><Header title={title} />
         <div className="result">
-          <span className={passed ? "stamp" : ""}><Tian size={120} sealed={passed}>{passed ? "好" : "加"}</Tian></span>
+          <Cheer passed={passed} />
           <h1>{passed ? "Barakalla!" : "Yana bir urinib ko‘ring"}</h1>
           <p className="muted num">{text}{xp > 0 && `, +${xp} ball`}</p>
         </div>

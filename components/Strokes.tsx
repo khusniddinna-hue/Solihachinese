@@ -53,7 +53,7 @@ export default function Strokes({ text }: { text: string }) {
 
   return (
     <div className="col" ref={box} style={{ alignItems: "center" }}>
-      {ready ? <div className="squares">{chars.map((c, i) => <span key={i} className="tian" style={{ "--s": `${size}px` } as React.CSSProperties}><span data-char={c} /></span>)}</div> : <Squares text={text} max={120} />}
+      {ready ? <div className="squares">{chars.map((c, i) => <span key={i} className="tian grid" style={{ "--s": `${size}px` } as React.CSSProperties}><span data-char={c} /></span>)}</div> : <Squares text={text} max={120} />}
       {ready && <button className="btn soft s" onClick={play}><Icon name="pen" size={18} />Yozilishini ko‘rish</button>}
     </div>
   );
