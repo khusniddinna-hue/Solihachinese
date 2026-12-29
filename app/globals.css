@@ -342,6 +342,7 @@ audio { width: 100%; height: 42px; }
 
 /* Eng tor telefonlar */
 @media (max-width: 374px) {
+  .t-profile .seg button { flex: 1 1 auto; } /* "Avtomatik" kesilmasin */
   .hello { gap: 9px; }
   .hello p { font-size: 13px; white-space: nowrap; gap: 3px; }
   .pill { padding: 0 13px; }
