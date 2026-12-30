@@ -51,6 +51,14 @@ export default function App() {
     return () => app.offEvent("themeChanged", theme);
   }, []);
 
+  // Sichqoncha effektlari (motion.css) faqat haqiqiy sichqoncha ishlatilganda yonadi
+  useEffect(() => {
+    const seen = (e: PointerEvent) => document.documentElement.toggleAttribute("data-mouse", e.pointerType === "mouse");
+    window.addEventListener("pointermove", seen, { passive: true });
+    window.addEventListener("pointerdown", seen, { passive: true });
+    return () => { window.removeEventListener("pointermove", seen); window.removeEventListener("pointerdown", seen); };
+  }, []);
+
   if (inside === null) return <main className="screen"><Loading /></main>;
   if (!inside) return (
     <Welcome glyph="你好"><h1>Soliha Chinese</h1>
