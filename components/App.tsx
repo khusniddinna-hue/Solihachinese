@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
 import { bigScreen, haptic, supports, tg } from "@/lib/telegram";
 import { applyTheme } from "@/lib/theme";
@@ -15,6 +15,7 @@ import LessonScreen from "./Lesson";
 import Pay from "./Pay";
 import Practice from "./Practice";
 import Quiz from "./Quiz";
+import Splash from "./Splash";
 import { HomeTab, HomeworkTab, ProfileTab, RankTab, WordsTab } from "./tabs";
 import Voice from "./Voice";
 import { AppContext, FullscreenButton, Loading, type Route, type Tab } from "./ui";
@@ -37,6 +38,10 @@ function startRoute(): Route[] {
 }
 
 export default function App() {
+  return <><Splash /><Inside /></>;
+}
+
+function Inside() {
   const [inside, setInside] = useState<boolean | null>(null);
   useEffect(() => {
     const app = tg();
@@ -93,6 +98,12 @@ function Shell() {
     guard(fn: (() => Promise<boolean>) | null) { guardRef.current = fn; },
   }), [pop, reload]);
 
+  // Ilova ochilgandagi birinchi sahifa animatsiyasiz, darhol chiqadi (app/motion.css: data-first). Boshqa sahifaga o‘tilgach, animatsiya qaytadi.
+  const [first, setFirst] = useState(true);
+  const opened = useRef(stack.at(-1));
+  useLayoutEffect(() => { if (tab !== "home" || stack.at(-1) !== opened.current) setFirst(false); }, [tab, stack]);
+
+  const starting = useRef(true);
   useEffect(() => {
     if (!supports("6.1")) return;
     const back = tg()!.BackButton;
@@ -101,7 +112,8 @@ function Shell() {
   }, [pop]);
   useEffect(() => {
     if (supports("6.1")) tg()!.BackButton[stack.length ? "show" : "hide"]();
-    if (!stack.length) reload();
+    if (!stack.length && !starting.current) reload(); // ilova ochilganda useApi o‘zi so‘raydi
+    starting.current = false;
   }, [stack.length, reload]);
 
   // Do‘st yoki guruh havolasi bilan kirgan bo‘lsa (?invite=KOD), bir marta serverga aytiladi.
@@ -134,7 +146,7 @@ function Shell() {
   const pendingFixes = home.units.flatMap((u) => u.lessons).filter((l) => l.homework_status === "revise").length;
 
   return (
-    <AppContext value={{ home, ...actions }}><div className="shell">
+    <AppContext value={{ home, ...actions }}><div className="shell" data-first={first || undefined}>
       {route ? (
         <main className={`screen sub r-${route.name === "voice" && route.lesson ? "say" : route.name}`} key={stack.length + JSON.stringify({ ...route, tab: "" })}>
           {route.name === "lesson" && <LessonScreen id={route.id} initial={route.tab} onPart={(p) => { route.tab = p; /* mashqdan qaytganda shu bo‘lim ochiladi */ }} />}
