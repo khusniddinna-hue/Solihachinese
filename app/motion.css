@@ -5,7 +5,7 @@
    aks holda ichidagi `position: fixed` oynacha buziladi), sichqoncha effekti `transform` da. Shunda ular to‘qnashmaydi. */
 :root {
   --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.5, .5, 1);
-  --lift: 0 16px 26px -18px rgb(80 10 14 / .5);
+  --lift: 0 20px 28px -16px rgb(80 10 14 / .5);
 }
 [data-theme="dark"] { --lift: 0 16px 26px -14px rgb(0 0 0 / .8); }
 
@@ -94,8 +94,9 @@
 :is(.tiles button, .chips button, .list.cards button.item, button.stat, button.night, button.card, .option):active:not(:disabled) { scale: .97; }
 :is(.icon-btn, .tab-list button, .seg button, .scores button):active:not(:disabled) { scale: .92; }
 
-/* Sichqoncha ustiga kelganda. Sensorli ekranda yopishib qolmasligi uchun faqat sichqonchada */
-@media (hover: hover) and (pointer: fine) {
+/* Sichqoncha ustiga kelganda. `data-mouse` ni App.tsx sichqoncha qimirlaganda qo‘yadi, ekranga barmoq tekkanda oladi:
+   `@media (hover: hover)` sensorli ekrani bor Windows noutbuklarida sichqonchani "yo‘q" deb ko‘rsatishi mumkin. */
+:where([data-mouse]) {
   .btn:not(:disabled):hover { filter: brightness(.95); transform: translateY(-2px); box-shadow: var(--lift); }
   .btn:not(:disabled):active { transform: scale(.98); box-shadow: none; }
   .go:hover { transform: translateY(-2px); }
@@ -106,7 +107,7 @@
   .side-foot .icon-btn:not(:disabled):hover { background: rgb(255 255 255 / .08); color: #fff; }
   .list.words .icon-btn:not(:disabled):hover { background: var(--red); }
   .list.cards button.item:hover { background: var(--surface); border-color: var(--grid); }
-  .list.cards button.item:hover, .tiles button:hover, .chips button:hover, button.stat:hover, button.night:hover, button.card:hover { transform: translateY(-3px); box-shadow: var(--lift); }
+  .list.cards button.item:hover, .tiles button:hover, .chips button:hover, button.stat:hover, button.night:hover, button.card:hover { transform: translateY(-6px); box-shadow: var(--lift); }
   :is(button.item, .tiles button, .chips button):hover .tian { transform: rotate(-8deg) scale(1.08); }
   button.item:hover .dot { transform: scale(1.1); }
   .list.words .item:hover .word { transform: scale(1.05); }
