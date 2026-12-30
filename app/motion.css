@@ -1,5 +1,6 @@
 /* Harakat: sahifa ochilishi, bosish, sichqoncha ustiga kelishi va jonli rasmlar.
-   Hammasi o‘zi ishlaydi, sozlamasi yo‘q. Telefonda "harakatni kamaytirish" yoqilgan bo‘lsa, globals.css hammasini o‘chiradi.
+   Hammasi o‘zi ishlaydi, sozlamasi yo‘q. Qurilmada harakat kamaytirilgan bo‘lsa (Windows'da ko‘p uchraydi),
+   mayda harakatlar qoladi, faqat fayl oxiridagi kattaroq va to‘xtovsizlari o‘chadi.
    Qoida: kirish animatsiyasi `translate` / `scale` / `opacity` da va `backwards` bilan (tugagach iz qolmaydi,
    aks holda ichidagi `position: fixed` oynacha buziladi), sichqoncha effekti `transform` da. Shunda ular to‘qnashmaydi. */
 :root {
@@ -116,4 +117,12 @@
   .seg button:not([aria-selected="true"]):hover { color: var(--ink); }
   .scores button:not([aria-pressed="true"]):hover { background: var(--line); }
   .pill.star:hover svg { transform: rotate(72deg) scale(1.15); }
+}
+
+/* Qurilmada "harakatni kamaytirish" yoqilgan: butun rasm tebranishi, surilganda chiqish va 3D ag‘darish o‘chadi */
+@media (prefers-reduced-motion: reduce) {
+  .art-star, .art-lantern, .art-cup, .glyph, .listen::after, :is(.hero-art, .lesson-top, .welcome-panda) .art-panda { animation: none; }
+  .list.cards > .item, .list.words > .item, .ranks > div { animation: pop .5s var(--ease) calc(var(--i) * 45ms) backwards; animation-timeline: auto; animation-range: normal; }
+  .option.wrong { animation: none; }
+  .flash > div { transition: none; }
 }
