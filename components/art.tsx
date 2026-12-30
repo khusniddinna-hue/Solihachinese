@@ -12,12 +12,12 @@ function Face() {
       <path d="M167 78C172 112 146 132 110 132C92 132 76 127 65 119C82 125 98 126 112 125C142 123 163 108 167 78Z" fill="#eadfdb"/>
       <ellipse cx="86" cy="86" rx="15" ry="18" transform="rotate(28 86 86)" fill="#211a1c"/>
       <ellipse cx="134" cy="86" rx="15" ry="18" transform="rotate(-28 134 86)" fill="#211a1c"/>
-      <circle cx="89" cy="84" r="7.5" fill="#fffdfb"/>
+      <g className="eyes"><circle cx="89" cy="84" r="7.5" fill="#fffdfb"/>
       <circle cx="131" cy="84" r="7.5" fill="#fffdfb"/>
       <circle cx="90.5" cy="84" r="4.6" fill="#211a1c"/>
       <circle cx="129.5" cy="84" r="4.6" fill="#211a1c"/>
       <circle cx="92" cy="82" r="1.7" fill="#fff"/>
-      <circle cx="131" cy="82" r="1.7" fill="#fff"/>
+      <circle cx="131" cy="82" r="1.7" fill="#fff"/></g>
       <ellipse cx="68" cy="107" rx="8.5" ry="5.5" fill="#f3a7a0"/>
       <ellipse cx="152" cy="107" rx="8.5" ry="5.5" fill="#f3a7a0"/>
       <path d="M103 98Q110 94.5 117 98Q116 105 110 106.500Q104 105 103 98Z" fill="#211a1c"/>
@@ -44,9 +44,9 @@ function Body() {
     <>
       <path d="M110 128C150 128 166 158 164 188C162 210 140 218 110 218C80 218 58 210 56 188C54 158 70 128 110 128Z" fill="#fffdfb" {...line}/>
       <path d="M160 180C160 208 138 214 110 214C92 214 78 211 68 204C100 212 142 206 160 180Z" fill="#eadfdb"/>
-      <path d="M70 150Q38 146 26 112" fill="none" stroke="#211a1c" strokeWidth="27" strokeLinecap="round"/>
+      <g className="arm"><path d="M70 150Q38 146 26 112" fill="none" stroke="#211a1c" strokeWidth="27" strokeLinecap="round"/>
       <path d="M22 116Q26 128 36 137" fill="none" stroke="#5a4c50" strokeWidth="3.5" strokeLinecap="round"/>
-      <ellipse cx="25" cy="109" rx="7" ry="6" fill="#f3a7a0"/>
+      <ellipse cx="25" cy="109" rx="7" ry="6" fill="#f3a7a0"/></g>
       <g transform="rotate(16 186 150)"><rect x="180" y="92" width="11" height="92" rx="5" fill="#f3c665" {...line}/>
       <path d="M178 184H193V196Q193 214 185.5 226Q178 214 178 196Z" fill="#fffdfb" {...line}/>
       <path d="M179.5 203Q185.5 208 191.5 203Q190 216 185.5 226Q181 216 179.5 203Z" fill="#211a1c"/>

@@ -138,7 +138,7 @@ function Choices({ list, onDone }: { list: Choice[]; onDone(good: number, total:
       <div className="meter"><i style={{ width: `${((index + (done ? 1 : 0)) / list.length) * 100}%` }} /></div>
       <h1 style={{ marginTop: 12, textAlign: "center" }}>{q.title}</h1>
       <button className="listen" aria-label="Eshitish" onClick={play}><Icon name="sound" size={52} /></button>
-      <div className={q.kind === "syllable" ? "tones" : "col"} style={{ gap: 10 }}>
+      <div key={index} className={q.kind === "syllable" ? "tones" : "col"} style={{ gap: 10 }}>
         {q.options.map((o, i) => (
           <button key={i} disabled={done && !audible} onClick={() => choose(i)}
             className={`option${done && i === q.answer ? " right" : done && i === picked ? " wrong" : ""}${done && audible ? " heard" : ""}`}>

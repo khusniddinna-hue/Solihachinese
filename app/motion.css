@@ -1,0 +1,119 @@
+/* Harakat: sahifa ochilishi, bosish, sichqoncha ustiga kelishi va jonli rasmlar.
+   Hammasi o‘zi ishlaydi, sozlamasi yo‘q. Telefonda "harakatni kamaytirish" yoqilgan bo‘lsa, globals.css hammasini o‘chiradi.
+   Qoida: kirish animatsiyasi `translate` / `scale` / `opacity` da va `backwards` bilan (tugagach iz qolmaydi,
+   aks holda ichidagi `position: fixed` oynacha buziladi), sichqoncha effekti `transform` da. Shunda ular to‘qnashmaydi. */
+:root {
+  --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.5, .5, 1);
+  --lift: 0 16px 26px -18px rgb(80 10 14 / .5);
+}
+[data-theme="dark"] { --lift: 0 16px 26px -14px rgb(0 0 0 / .8); }
+
+@keyframes enter { from { opacity: 0; translate: 0 18px; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { scale: .92; } }
+@keyframes reveal { from { opacity: .15; translate: 0 26px; } }
+@keyframes drop { from { opacity: 0; translate: 0 -18px; scale: .94; } }
+@keyframes sheet { from { translate: 0 70px; opacity: 0; } }
+@keyframes grow { from { clip-path: inset(100% 0 0 round 19px); } to { clip-path: inset(0 round 19px); } }
+@keyframes hop { 40% { translate: 0 -4px; scale: 1.14; } }
+@keyframes cheer { from { opacity: 0; translate: 0 46px; } 55% { opacity: 1; translate: 0 -14px; } 78% { translate: 0 3px; } }
+@keyframes right { 45% { scale: 1.035; } }
+@keyframes wrong { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+@keyframes blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.08); } }
+@keyframes wave { 0%, 62%, 100% { transform: none; } 70%, 86% { transform: rotate(9deg); } 78%, 94% { transform: rotate(-5deg); } }
+@keyframes breathe { 50% { scale: 1 1.012; } }
+@keyframes twinkle { 50% { scale: .68; opacity: .6; rotate: 24deg; } }
+@keyframes sway { from { rotate: -4deg; } to { rotate: 4deg; } }
+@keyframes float { 50% { translate: 0 -7px; } }
+@keyframes nudge { 0%, 70%, 100% { translate: 0; } 84% { translate: 4px 0; } }
+@keyframes flicker { 30% { scale: .94 1.08; } 60% { scale: 1.05 .95; } }
+@keyframes ripple { 0% { opacity: .5; scale: 1; } 70%, 100% { opacity: 0; scale: 1.28; } }
+
+/* Sahifa ochilganda qismlar ketma-ket chiqadi (:where aniqroq qoidalarga yo‘l beradi) */
+:where(.screen, .home-main, .home-side, .lesson-body) > :where(:not(.home-main, .home-side, .lesson-top, .lesson-body, .head, .sheet-bg, .skel, .desk)) { animation: enter .45s var(--ease) calc(var(--i, 4) * 45ms) backwards; }
+:where(.screen, .home-main, .home-side, .lesson-body, .cards, .words, .tiles, .chips, .ranks, .bars, .wrap) > :where(*) { --i: 7; }
+:where(.screen, .home-main, .home-side, .lesson-body, .cards, .words, .tiles, .chips, .ranks, .bars, .wrap) > :where(:nth-child(1)) { --i: 0; }
+:where(.screen, .home-main, .home-side, .lesson-body, .cards, .words, .tiles, .chips, .ranks, .bars, .wrap) > :where(:nth-child(2)) { --i: 1; }
+:where(.screen, .home-main, .home-side, .lesson-body, .cards, .words, .tiles, .chips, .ranks, .bars, .wrap) > :where(:nth-child(3)) { --i: 2; }
+:where(.screen, .home-main, .home-side, .lesson-body, .cards, .words, .tiles, .chips, .ranks, .bars, .wrap) > :where(:nth-child(4)) { --i: 3; }
+:where(.screen, .home-main, .home-side, .lesson-body, .cards, .words, .tiles, .chips, .ranks, .bars, .wrap) > :where(:nth-child(5)) { --i: 4; }
+:where(.screen, .home-main, .home-side, .lesson-body, .cards, .words, .tiles, .chips, .ranks, .bars, .wrap) > :where(:nth-child(6)) { --i: 5; }
+:where(.screen, .home-main, .home-side, .lesson-body, .cards, .words, .tiles, .chips, .ranks, .bars, .wrap) > :where(:nth-child(7)) { --i: 6; }
+.lesson-top, .welcome-art { animation: fade .35s both; }
+.welcome-card { animation: enter .55s var(--ease) .1s backwards; }
+/* Mashqda tugmalar kutib turmasin */
+:is(.r-deck, .r-quiz, .r-practice, .r-say) > * { --i: 0; }
+
+.list.cards > .item, .list.words > .item, .tiles button, .chips button, .ranks > div { animation: pop .5s var(--spring) calc(var(--i) * 45ms) backwards; }
+/* Pastga surganda qatorlar ko‘tarilib chiqadi (eski brauzerda bu qism shunchaki ishlamaydi) */
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  .list.cards > .item, .list.words > .item, .ranks > div {
+    animation: pop .5s var(--spring) calc(var(--i) * 45ms) backwards, reveal linear both;
+    animation-timeline: auto, view(); animation-range: normal, entry 0% entry 85%;
+  }
+}
+.wrap > .tian.sealed { animation: stamp .45s var(--spring) calc(var(--i) * 70ms + .15s) backwards; }
+.bars i:not(.none) { animation: grow .7s var(--ease) .25s backwards; }
+.bubble { animation: pop .5s var(--spring) .25s backwards; }
+.toast { animation: drop .35s var(--spring) backwards; }
+.sheet-bg { animation: fade .2s backwards; }
+.sheet { animation: sheet .38s var(--ease) backwards; }
+
+/* Holat o‘zgarishi */
+.tabs .tab-list button, .seg button { transition: background-color .25s, color .25s, scale .15s; }
+.tab-list button[aria-current] svg { animation: hop .45s var(--ease); }
+.radio, .scores button { transition: background-color .2s, border-color .2s, border-width .2s, scale .15s; }
+.option.right { animation: right .4s var(--ease); }
+.option.wrong { animation: wrong .38s ease-in-out; }
+.option.right svg, .option.wrong svg { animation: stamp .35s var(--spring) backwards; }
+.cheer .art-panda { animation: cheer .7s var(--ease) backwards; }
+.cheer .stamp { animation-delay: .55s; animation-fill-mode: both; }
+
+/* Jonli rasmlar */
+.eyes, .arm { transform-box: fill-box; transform-origin: center; }
+.eyes { animation: blink 4.6s infinite; }
+.arm { transform-box: view-box; transform-origin: 70px 150px; }
+:is(.hero, .lesson-top, .welcome, .cheer) .arm { animation: wave 5.5s ease-in-out 1s infinite; }
+:is(.hero-art, .lesson-top, .welcome-panda) .art-panda { transform-origin: bottom; animation: breathe 3.6s ease-in-out infinite; }
+.art-star { animation: twinkle 3s ease-in-out infinite; }
+.art-star:nth-child(even) { animation-duration: 3.8s; animation-delay: -1.7s; }
+.art-lantern { transform-origin: top; animation: sway 2.8s ease-in-out infinite alternate; }
+.art-cup { animation: float 3.4s ease-in-out infinite; }
+.glyph { animation: float 3.8s ease-in-out infinite; }
+.glyph.two { animation-delay: -1.9s; }
+.go i svg, .ring svg { animation: nudge 2.6s ease-in-out infinite; }
+.hello p svg, .pill:not(.star) svg { transform-origin: bottom; animation: flicker 1.5s ease-in-out infinite; }
+.listen { position: relative; }
+.listen::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--amber); pointer-events: none; animation: ripple 2.4s ease-out infinite; }
+
+/* Bosish: telefon va kompyuterda */
+.btn, .go, .icon-btn, .listen, .option, .tiles button, .chips button, button.item, button.stat, button.night, button.card, .word { transition: transform .22s var(--ease), scale .15s, box-shadow .22s, background-color .2s, border-color .2s, filter .2s, opacity .15s; }
+.list.cards .item { transition: transform .22s var(--ease), scale .15s, box-shadow .22s, background-color .2s, border-color .2s; }
+.tian, .dot, .ring, .go i, .tab-list svg, .pill svg, .icon-btn svg { transition: transform .25s var(--spring), background-color .2s, color .2s; }
+:is(.tiles button, .chips button, .list.cards button.item, button.stat, button.night, button.card, .option):active:not(:disabled) { scale: .97; }
+:is(.icon-btn, .tab-list button, .seg button, .scores button):active:not(:disabled) { scale: .92; }
+
+/* Sichqoncha ustiga kelganda. Sensorli ekranda yopishib qolmasligi uchun faqat sichqonchada */
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover { filter: brightness(.95); transform: translateY(-2px); box-shadow: var(--lift); }
+  .btn:not(:disabled):active { transform: scale(.98); box-shadow: none; }
+  .go:hover { transform: translateY(-2px); }
+  .go:hover i, .night:hover .ring { transform: scale(1.08); }
+  .icon-btn:not(:disabled):hover, button.item:hover { background: var(--sunken); }
+  .icon-btn:not(:disabled):hover svg { transform: scale(1.14); }
+  .lesson-top .icon-btn:not(:disabled):hover { background: rgb(255 255 255 / .16); }
+  .side-foot .icon-btn:not(:disabled):hover { background: rgb(255 255 255 / .08); color: #fff; }
+  .list.words .icon-btn:not(:disabled):hover { background: var(--red); }
+  .list.cards button.item:hover { background: var(--surface); border-color: var(--grid); }
+  .list.cards button.item:hover, .tiles button:hover, .chips button:hover, button.stat:hover, button.night:hover, button.card:hover { transform: translateY(-3px); box-shadow: var(--lift); }
+  :is(button.item, .tiles button, .chips button):hover .tian { transform: rotate(-8deg) scale(1.08); }
+  button.item:hover .dot { transform: scale(1.1); }
+  .list.words .item:hover .word { transform: scale(1.05); }
+  .option:not(:disabled):hover { border-color: var(--red); transform: translateX(4px); }
+  .listen:hover { transform: scale(1.05); }
+  .tabs .tab-list button:not([aria-current]):hover { background: rgb(255 255 255 / .08); color: #fff; }
+  .tab-list button:hover svg { transform: translateY(-2px) scale(1.1); }
+  .seg button:not([aria-selected="true"]):hover { color: var(--ink); }
+  .scores button:not([aria-pressed="true"]):hover { background: var(--line); }
+  .pill.star:hover svg { transform: rotate(72deg) scale(1.15); }
+}

@@ -72,8 +72,8 @@ export default function Quiz({ lesson }: { lesson: number }) {
     <>
       <Header title={`${index + 1} / ${questions.length}`} />
       <div className="meter"><i style={{ width: `${((index + (done ? 1 : 0)) / questions.length) * 100}%` }} /></div>
-      <h1 style={{ margin: "16px 0 8px", fontFamily: hanzi(q.prompt) ? '"Onest Variable", var(--hanzi)' : undefined }}>{q.prompt}</h1>
-      <div className="col" style={{ gap: 10 }}>
+      <h1 key={`q${q.id}`} style={{ margin: "16px 0 8px", fontFamily: hanzi(q.prompt) ? '"Onest Variable", var(--hanzi)' : undefined }}>{q.prompt}</h1>
+      <div className="col" key={q.id} style={{ gap: 10 }}>
         {q.options.map((o, i) => (
           <button key={i} disabled={done} className={`option${done && i === q.answer ? " right" : done && i === picked ? " wrong" : ""}`}
             onClick={() => pick(i)}>
