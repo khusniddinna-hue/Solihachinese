@@ -8,7 +8,7 @@ import { Certificates, Invite, Subscription } from "./Extras";
 import { Corner, Cup, Lantern, Loop, Panda, PandaFace, Spark, Star, Trail } from "./art";
 import { Icon } from "./icons";
 import { PracticeTiles } from "./Practice";
-import { Avatar, dayText, Dot, Empty, FullscreenButton, homeworkTag, Loading, Night, Segmented, Stat, Tian, useAction, useApp } from "./ui";
+import { Avatar, Count, dayText, Dot, Empty, FullscreenButton, homeworkTag, Loading, Night, Segmented, Stat, Tian, useAction, useApp } from "./ui";
 
 const DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
 
@@ -25,7 +25,7 @@ export function HomeTab() {
         <div className="grow"><h1 className="clip">Salom, {home.user.first_name}!</h1>
           <p className="muted num phone"><Icon name="flame" size={18} solid />{home.user.streak} kun ketma-ket</p></div>
         <span className="pill num desk"><Icon name="flame" size={20} solid />{home.user.streak} kun ketma-ket</span>
-        <span className="pill num star" aria-label={`${home.user.xp} ball`}><Icon name="star" size={20} solid />{home.user.xp}</span>
+        <span className="pill num star" aria-label={`${home.user.xp} ball`}><Icon name="star" size={20} solid /><Count id="xp" value={home.user.xp} /></span>
         <FullscreenButton />
       </header>
 

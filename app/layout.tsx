@@ -3,6 +3,7 @@ import Script from "next/script";
 import "@fontsource-variable/onest";
 import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
 import "./globals.css";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: "Soliha Chinese",

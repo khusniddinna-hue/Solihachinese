@@ -112,11 +112,30 @@ export function Cheer({ passed }: { passed: boolean }) {
   return <span className="cheer"><Star x="2%" y="22%" size={26} /><Spark x="14%" y="58%" /><Spark x="84%" y="8%" size={20} /><Panda /><span className="stamp"><Tian size={92} sealed>好</Tian></span></span>;
 }
 
+const seen = new Map<string, number>();
+/** Son oxirgi ko‘rsatilgan qiymatdan yangisigacha sanab chiqadi. `id`: shu sonning ilovadagi nomi. */
+export function Count({ id, value }: { id: string; value: number }) {
+  const [shown, setShown] = useState(() => seen.get(id) ?? 0);
+  useEffect(() => {
+    const from = seen.get(id) ?? 0;
+    seen.set(id, value);
+    if (from === value || matchMedia("(prefers-reduced-motion: reduce)").matches) return setShown(value);
+    const start = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const t = Math.min(1, Math.max(0, now - start) / 700);
+      setShown(Math.round(from + (value - from) * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [id, value]);
+  return <span style={{ display: "inline-block", minWidth: `${String(value).length}ch` }}>{shown}</span>;
+}
+
 export type Tone = "gold" | "jade" | "red" | "gray";
 /** Burchagi rangli kichik karta: belgi, nom va katta son */
 export function Stat({ icon, label, value, tone, onClick }: { icon: IconName; label: string; value: React.ReactNode; tone: Tone; onClick?: () => void }) {
   const Box = onClick ? "button" : "div";
-  return <Box className={`stat ${tone}`} onClick={onClick}><Corner /><Icon name={icon} size={26} /><span className="stat-label">{label}</span><b className="num">{value}</b></Box>;
+  return <Box className={`stat ${tone}`} onClick={onClick}><Corner /><Icon name={icon} size={26} /><span className="stat-label">{label}</span><b className="num">{typeof value === "number" ? <Count id={label} value={value} /> : value}</b></Box>;
 }
 
 /** Qatorning o‘ng tomonidagi doira tugmacha */
