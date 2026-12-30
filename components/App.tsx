@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, useApi } from "@/lib/client";
-import { haptic, supports, tg } from "@/lib/telegram";
+import { bigScreen, haptic, supports, tg } from "@/lib/telegram";
 import { applyTheme } from "@/lib/theme";
 import type { Home, Locked } from "@/lib/types";
 import Admin from "./Admin";
@@ -47,6 +47,8 @@ export default function App() {
     app.onEvent("themeChanged", theme);
     app.ready();
     app.expand();
+    // Eski yoki brauzerdagi Telegram rad etsa, ilova odatdagi oynada qolaveradi
+    if (bigScreen() && supports("8.0") && !app.isFullscreen) app.requestFullscreen();
     if (supports("7.7")) app.disableVerticalSwipes();
     return () => app.offEvent("themeChanged", theme);
   }, []);

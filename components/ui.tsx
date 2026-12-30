@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { speak } from "@/lib/speech";
-import { haptic, supports, tg } from "@/lib/telegram";
+import { bigScreen, haptic, supports, tg } from "@/lib/telegram";
 import type { Home, PracticeKind } from "@/lib/types";
 import { Corner, Loop, Panda, PandaFace, Spark, Star } from "./art";
 import { Icon, type IconName } from "./icons";
@@ -67,22 +67,24 @@ export function useKeys(on: React.RefObject<((key: string) => boolean) | null>) 
   }, [on]);
 }
 
-/** Kompyuterdagi Telegram ilovani kichik oynada ochadi. Telefonda oyna shundoq ham to‘liq, tugma kerak emas. */
+/** Kompyuter va planshetda ilova o‘zi to‘liq ekranda ochiladi (App.tsx), bu tugma kichik oynaga qaytaradi va aksincha. */
 export function FullscreenButton() {
   const { toast } = useApp();
   const app = tg();
   const [full, setFull] = useState(!!app?.isFullscreen);
+  const asked = useRef(false); // xabar faqat tugma bosilganda chiqadi, ilova o‘zi so‘raganda emas
   useEffect(() => {
     if (!app) return;
-    const changed = () => setFull(!!app.isFullscreen);
-    const failed = (e?: { error?: string }) => { if (e?.error !== "ALREADY_FULLSCREEN") toast("Bu Telegram to‘liq ekranni qo‘llamaydi."); };
+    const changed = () => { asked.current = false; setFull(!!app.isFullscreen); };
+    const failed = (e?: { error?: string }) => { if (asked.current && e?.error !== "ALREADY_FULLSCREEN") toast("Bu Telegram to‘liq ekranni qo‘llamaydi."); asked.current = false; };
     app.onEvent("fullscreenChanged", changed);
     app.onEvent("fullscreenFailed", failed);
     return () => { app.offEvent("fullscreenChanged", changed); app.offEvent("fullscreenFailed", failed); };
   }, [app, toast]);
-  if (!app || ["android", "android_x", "ios"].includes(app.platform)) return null;
+  if (!app || !bigScreen()) return null;
   const toggle = () => {
     if (!supports("8.0")) return toast("To‘liq ekran uchun Telegram’ni yangilang.");
+    asked.current = !full;
     if (full) app.exitFullscreen(); else app.requestFullscreen();
   };
   const label = full ? "Kichik oynaga qaytish" : "To‘liq ekran";
