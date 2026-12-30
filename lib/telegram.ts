@@ -23,5 +23,12 @@ export const haptic = {
 };
 export { supports };
 
+/** Kompyuter yoki planshet: to‘liq ekran shularda kerak. Telefonda qisqa tomoni 600px dan kichik, u yerda ilova shundoq ham butun oynada. */
+export const bigScreen = () => {
+  const app = tg();
+  if (!app) return false;
+  return !["android", "android_x", "ios"].includes(app.platform) || Math.min(window.screen.width, window.screen.height) >= 600;
+};
+
 /** Telegram’ning "kimga yuborasiz" oynasini ochadi. */
 export const share = (url: string, text: string) => tg()?.openTelegramLink(`https://t.me/share/url?${new URLSearchParams({ url, text })}`.replaceAll("+", "%20"));
