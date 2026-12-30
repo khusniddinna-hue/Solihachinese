@@ -264,6 +264,10 @@ button.item:active { background: var(--sunken); }
 .flash.back > div { transform: rotateY(180deg); }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--surface); border-radius: 42px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
 .face.b { transform: rotateY(180deg); }
+/* iPhone (WebKit) `backface-visibility` bilan ichkaridagi alohida qatlamni (iyeroglifni) yashirmaydi va u orqa tomonda teskari ko‘rinadi.
+   Shuning uchun ko‘rinmaydigan tomon `visibility` bilan ham yashiriladi: karta 90° ga kelganda, ya’ni .4s harakatning 75-millisekundida. */
+.face { transition: visibility 0s .075s; }
+.flash:not(.back) .face.b, .flash.back .face:not(.b) { visibility: hidden; }
 .squares { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
 .pinyin { color: var(--red-ink); font-weight: 550; font-size: 20px; }
 .meter { flex: none; height: 12px; border-radius: 6px; background: var(--sunken); overflow: hidden; }

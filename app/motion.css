@@ -157,6 +157,6 @@
   .art-star, .art-lantern, .art-cup, .glyph, .listen::after, :is(.hero-art, .lesson-top, .welcome-panda) .art-panda { animation: none; }
   .list.cards > .item, .list.words > .item, .ranks > div { animation: pop .5s var(--ease) calc(var(--i) * 45ms) backwards; animation-timeline: auto; animation-range: normal; }
   .option.wrong { animation: none; }
-  .flash > div { transition: none; }
+  .flash > div, .face { transition: none; }
   .splash.open > i { animation: none; }
 }
