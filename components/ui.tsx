@@ -119,7 +119,7 @@ export function Count({ id, value }: { id: string; value: number }) {
   useEffect(() => {
     const from = seen.get(id) ?? 0;
     seen.set(id, value);
-    if (from === value || matchMedia("(prefers-reduced-motion: reduce)").matches) return setShown(value);
+    if (from === value) return setShown(value);
     const start = performance.now();
     let frame = requestAnimationFrame(function step(now) {
       const t = Math.min(1, Math.max(0, now - start) / 700);
