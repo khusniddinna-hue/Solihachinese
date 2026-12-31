@@ -23,3 +23,9 @@ values ('uploads', 'uploads', false, 4194304, array['image/*', 'audio/*']);
 create policy "app uploads insert" on storage.objects for insert to anon with check (bucket_id = 'uploads' and (select private.is_app()));
 create policy "app uploads select" on storage.objects for select to anon using (bucket_id = 'uploads' and (select private.is_app()));
 create policy "app uploads delete" on storage.objects for delete to anon using (bucket_id = 'uploads' and (select private.is_app()));
+
+-- Dars fayllari (migration: lesson_materials). Turi va hajmini server ham tekshiradi (lib/files.ts).
+insert into storage.buckets (id, name, public, file_size_limit) values ('materials', 'materials', false, 52428800);
+create policy "app materials insert" on storage.objects for insert to anon with check (bucket_id = 'materials' and (select private.is_app()));
+create policy "app materials select" on storage.objects for select to anon using (bucket_id = 'materials' and (select private.is_app()));
+create policy "app materials delete" on storage.objects for delete to anon using (bucket_id = 'materials' and (select private.is_app()));

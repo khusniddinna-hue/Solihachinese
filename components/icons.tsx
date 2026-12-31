@@ -14,6 +14,7 @@ const paths = {
   trash: "M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7", settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4", play: "M8 5.5l10 6.5-10 6.5z",
   expand: "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5", shrink: "M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5",
   lock: "M7 11h10v9H7zM9 11V8a3 3 0 0 1 6 0v3", share: "M12 15V4M8 7.5L12 4l4 3.5M6 12v8h12v-8",
+  file: "M7 3.5h7l4 4V20.5H7zM14 3.5v4h4M10 12.5h5M10 16h5", save: "M12 4v11M8 11.5l4 4 4-4M6 19.5h12",
   eye: "M3 12c2-4 5.5-6 9-6s7 2 9 6c-2 4-5.5 6-9 6s-7-2-9-6zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
 };
 export type IconName = keyof typeof paths;
