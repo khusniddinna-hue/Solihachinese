@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { cleanVoice } from "@/lib/speech";
 import { haptic, supports, tg } from "@/lib/telegram";
-import type { Lesson, Question, Word } from "@/lib/types";
+import type { Lesson, LessonFile, Question, Word } from "@/lib/types";
+import { FilesEditor, useUpload } from "./Files";
 import { Icon } from "./icons";
 import { videoSource } from "./Lesson";
 import Recorder from "./Recorder";
@@ -40,13 +41,15 @@ export default function Editor({ lesson }: { lesson: number }) {
   const [bulk, setBulk] = useState<string | null>(null);
   const [word, setWord] = useState<Word | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
+  const [removing, setRemoving] = useState<LessonFile | null>(null);
   const wasOpen = useRef<boolean | null>(null); // saqlangan holatda dars ochiqmidi
+  const upload = useUpload(lesson, (files) => setL((x) => x && { ...x, files })); // bo‘lim almashsa ham yuklash davom etadi
   const load = () => { setError(""); return api<Lesson>(`lessons/${lesson}`).then((x) => { wasOpen.current ??= x.published; setL(x); }, (e) => setError(e.message)); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [lesson]);
 
   // Saqlanmagan o‘zgarish bilan chiqib ketishdan himoya (oynacha ochiq bo‘lsa, uni Sheet boshqaradi)
-  const sheet = !!(asking || bulk !== null || word || question);
+  const sheet = !!(asking || bulk !== null || word || question || removing);
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
   useEffect(() => {
@@ -77,6 +80,10 @@ export default function Editor({ lesson }: { lesson: number }) {
   });
   const leave = () => { setDirty(false); dirtyRef.current = false; setAsking(null); setTimeout(pop); };
   const remove = () => run(async () => { await api(`admin/lessons/${lesson}`, { method: "DELETE" }); await refresh(); leave(); });
+  const removeFile = () => run(async () => {
+    const files = await api<LessonFile[]>(`admin/lessons/${lesson}/files/${removing!.id}`, { method: "DELETE" });
+    setL((x) => x && { ...x, files }); setRemoving(null); toast("Fayl o‘chirildi");
+  });
   const putWord = (w: Word) => { set({ words: l.words.some((x) => x.id === w.id) ? l.words.map((x) => (x.id === w.id ? w : x)) : [...l.words, w] }); setWord(null); };
   const putQuestion = (q: Question) => { set({ questions: l.questions.some((x) => x.id === q.id) ? l.questions.map((x) => (x.id === q.id ? q : x)) : [...l.questions, q] }); setQuestion(null); };
   const videoOk = !l.video_url || videoSource(l.video_url).kind !== "link";
@@ -98,6 +105,7 @@ export default function Editor({ lesson }: { lesson: number }) {
         <label className="field">Qisqa tavsif<input value={l.summary} maxLength={300} onChange={(e) => set({ summary: e.target.value })} /></label>
         <label className="field">Video havolasi<input type="url" inputMode="url" value={l.video_url} placeholder="https://youtu.be/..." onChange={(e) => set({ video_url: e.target.value.trim() })} />
           <small>{videoOk ? "YouTube’ga \"Unlisted\" (havola orqali) qilib yuklang va havolasini shu yerga qo‘ying." : "Bu havola ilova ichida ochilmaydi, tugma bo‘lib ko‘rinadi. YouTube havolasi qulayroq."}</small></label>
+        <FilesEditor files={l.files} upload={upload} onRemove={setRemoving} />
         <label className="field">Dars matni<textarea rows={12} value={l.body} onChange={(e) => set({ body: e.target.value })} />
           <small>Sarlavha: ## Sarlavha. Ro‘yxat: - band. Qalin: **so‘z**. Misol: 你好 | nǐ hǎo | salom</small></label>
         <label className="field">Uyga vazifa<textarea value={l.homework} onChange={(e) => set({ homework: e.target.value })} /><small>Bo‘sh qoldirsangiz, darsda vazifa bo‘lmaydi.</small></label>
@@ -130,9 +138,14 @@ export default function Editor({ lesson }: { lesson: number }) {
 
       {asking && asking !== "announce" && <Sheet onClose={() => setAsking(null)}>
         <h2>{asking === "leave" ? "O‘zgarishlar saqlanmadi" : "Dars butunlay o‘chirilsinmi?"}</h2>
-        <p className="muted">{asking === "leave" ? "Chiqsangiz, kiritgan o‘zgarishlaringiz yo‘qoladi." : "Darsning so‘zlari, testlari va o‘quvchilar topshirgan vazifalari ham o‘chadi. Buni qaytarib bo‘lmaydi."}</p>
+        <p className="muted">{asking === "leave" ? "Chiqsangiz, kiritgan o‘zgarishlaringiz yo‘qoladi." : "Darsning so‘zlari, testlari, fayllari va o‘quvchilar topshirgan vazifalari ham o‘chadi. Buni qaytarib bo‘lmaydi."}</p>
         <button className="btn soft" disabled={busy} onClick={asking === "leave" ? leave : remove}>{asking === "leave" ? "Saqlamasdan chiqish" : "Ha, o‘chirish"}</button>
         <button className="btn plain" onClick={() => setAsking(null)}>{asking === "leave" ? "Tahrirlashda davom etish" : "Yo‘q, qolsin"}</button></Sheet>}
+
+      {removing && <Sheet onClose={() => setRemoving(null)}>
+        <h2>Fayl o‘chirilsinmi?</h2><p className="muted" style={{ overflowWrap: "anywhere" }}>"{removing.name}" darsdan butunlay o‘chadi. Buni qaytarib bo‘lmaydi.</p>
+        <button className="btn soft" disabled={busy} onClick={removeFile}>Ha, o‘chirish</button>
+        <button className="btn plain" onClick={() => setRemoving(null)}>Yo‘q, qolsin</button></Sheet>}
 
       {bulk !== null && <Sheet onClose={() => setBulk(null)}>
         <h2>So‘zlar ro‘yxati</h2><p className="muted small">Har bir so‘z alohida qatorda: iyeroglif | pinyin | tarjima. Excel’dan nusxalab qo‘ysangiz ham bo‘ladi.</p>

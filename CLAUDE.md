@@ -58,6 +58,7 @@ Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funks
 - Pullik rejim: `settings.paid`, standart holatda o'chiq. Uni egasi Boshqaruv, To'lov, Sozlash bo'limida yoqadi, kod yoki SQL bilan yoqmang. Obuna muddati `users.paid_until`, uni faqat `lib/payments.ts` dagi `settle` / `refund` o'zgartiradi.
 - `/api/click` va `/api/payme` ga to'lov tizimlarining o'zi murojaat qiladi (`userRoute` emas, o'z imzosi bor). Buyurtma raqami `payments.id`.
 - Taklif havolasi: `t.me/BOT?start=KOD`, bot uni ilovaga `?invite=KOD` qilib uzatadi (`r` do'st, `g` guruh). Buning uchun bot ulangan bo'lishi kerak.
+- Dars fayllari (PDF, Word va hokazo): `components/Files.tsx`, turlari va hajmi (50 MB, Supabase bepul tarifi chegarasi) `lib/files.ts` da, jadvali `lesson_files`, o'zi alohida yopiq `materials` bucket'ida (kaliti `lessons/` bilan boshlanadi). Vercel 4,5 MB dan katta so'rovni o'tkazmaydi, shuning uchun fayl brauzerdan Supabase'ga to'g'ridan-to'g'ri yuklanadi: POST manzil beradi, PUT fayl yetib kelganini tekshirib darsga qo'shadi. Darsning "Saqlash" tugmasiga bog'liq emas. `SUPABASE_URL` siz bu qism ishlamaydi.
 - Fayllar Supabase Storage'dagi yopiq `uploads` bucket'ida; `SUPABASE_URL` bo'lmasa `.uploads/` papkasida.
 
 ## Kompyuterda ishga tushirish

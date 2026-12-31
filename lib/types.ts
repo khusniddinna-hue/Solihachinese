@@ -28,10 +28,13 @@ export type Submission = {
   id: number; lesson_id: number; note: string; files: Attachment[]; status: SubmissionStatus;
   score: number | null; feedback: string; submitted_at: string;
 };
+/** O‘qituvchi darsga qo‘shgan fayl (PDF, Word va hokazo). `download`: asl nomi bilan yuklab olish havolasi. */
+export type LessonFile = { id: number; name: string; type: string; size: number; url: string; download: string };
 export type Lesson = {
   id: number; unit_id: number; title: string; hanzi: string; summary: string; video_url: string; body: string;
   homework: string; published: boolean; words: Word[]; questions: Question[]; submission: Submission | null;
   viewed: boolean; completed: boolean; quiz_best: number | null;
+  files: LessonFile[];
   announced: boolean; voices: Record<string, string>; // voiceKey -> audio havolasi
 };
 export type VoiceItem = { key: string; kind: "word" | "phrase" | "example"; word?: number; hanzi: string; pinyin: string; translation: string; audio: string | null };

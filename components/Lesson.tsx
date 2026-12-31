@@ -4,6 +4,7 @@ import { api, useApi } from "@/lib/client";
 import { haptic, tg } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
 import { parsePhrase, voiceKey } from "@/lib/voice";
+import { FileList } from "./Files";
 import Homework from "./Homework";
 import { Panda, Spark, Star, Trail } from "./art";
 import { Icon } from "./icons";
@@ -52,7 +53,8 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
       {part === "lesson" && <div className={`split${l.words.length ? "" : " solo"}`}>
         <div className="split-main">
           {l.video_url && <Video url={l.video_url} title={l.title} />}
-          {l.body ? <article className="card"><Prose text={l.body} voices={l.voices} /></article> : !l.video_url && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
+          {l.body ? <article className="card"><Prose text={l.body} voices={l.voices} /></article> : !l.video_url && !l.files.length && <p className="card muted">Bu darsning matni hali qo‘shilmagan.</p>}
+          <FileList files={l.files} />
           <button className="btn" disabled={busy} onClick={finish}>
             {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
           </button>

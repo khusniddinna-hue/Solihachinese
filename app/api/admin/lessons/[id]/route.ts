@@ -1,6 +1,7 @@
 import { HttpError } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { adminRoute, intParam, required, text } from "@/lib/route";
+import { deleteFiles } from "@/lib/storage";
 import type { Question, Word } from "@/lib/types";
 
 // Butun darsni bir yo‘la saqlaydi. id’si bor so‘z/savollar yangilanadi (o‘quvchi natijasi saqlanadi), ro‘yxatda yo‘qlari o‘chadi.
@@ -45,5 +46,8 @@ export const PUT = adminRoute(async ({ req, params }) => {
 });
 
 export const DELETE = adminRoute(async ({ params }) => {
-  await db()`delete from lessons where id = ${intParam(params.id)}`;
+  const id = intParam(params.id);
+  const files = await db()<{ key: string }[]>`select key from lesson_files where lesson_id = ${id}`;
+  await db()`delete from lessons where id = ${id}`;
+  await deleteFiles(files.map((f) => f.key));
 });
