@@ -3,17 +3,21 @@ import { useCallback, useEffect, useState } from "react";
 import { tg } from "./telegram";
 import type { Home, Locked } from "./types";
 
-export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+/** So‘rov serverga yetib bormadi. */
+export class Offline extends Error {}
+
+export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown; keepalive?: boolean } = {}): Promise<T> {
   const form = init.body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(`/api/${path}`, {
+      keepalive: init.keepalive,
       method: init.method ?? (init.body === undefined ? "GET" : "POST"),
       headers: { Authorization: `tma ${tg()?.initData ?? ""}`, ...(init.body !== undefined && !form && { "Content-Type": "application/json" }) },
       body: form ? (init.body as FormData) : init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
-    throw new Error("Internet aloqasi yo‘q. Ulanishni tekshirib, qayta urining.");
+    throw new Offline("Internet aloqasi yo‘q. Ulanishni tekshirib, qayta urining.");
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new Error(data?.error ?? "Xatolik yuz berdi. Qayta urining.");

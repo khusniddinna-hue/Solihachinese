@@ -149,11 +149,12 @@ button.item:active { background: var(--sunken); }
 .go:active { transform: scale(.97); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .stat { position: relative; display: block; width: 100%; min-width: 0; height: 112px; overflow: hidden; border-radius: 34px; text-align: left; border: 2px solid var(--c); background: var(--b); }
-.stat > svg:nth-child(2) { position: absolute; left: 13px; top: 12px; color: var(--i, #fff); }
+.stat > svg:nth-child(2) { position: absolute; left: 13px; top: 12px; color: var(--ic, #fff); }
 .stat .corner { color: var(--c); }
 .stat-label { position: absolute; left: 78px; right: 10px; top: 15px; font-size: 15px; line-height: 1.2; font-weight: 500; color: var(--muted); }
 .stat b { position: absolute; left: 78px; bottom: 14px; font-size: 31px; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
-.stat.gold { --c: var(--amber); --b: var(--gold-soft); --i: #211a1c; }
+.stat .long { font-size: 24px; }
+.stat.gold { --c: var(--amber); --b: var(--gold-soft); --ic: #211a1c; }
 .stat.jade { --c: var(--jade-deep); --b: var(--jade-soft); }
 .stat.red { --c: var(--red); --b: var(--red-soft); }
 .stat.gray { --c: var(--night); --b: var(--sunken); }
@@ -174,6 +175,12 @@ button.item:active { background: var(--sunken); }
 .bars i b { position: absolute; inset: 0 0 auto; height: 42px; max-height: 100%; display: grid; place-items: center; border-radius: 0; background: var(--red); color: #fff; font-size: 14px; }
 .bars .today i:not(.none) { background: repeating-linear-gradient(135deg, var(--red) 0 5px, color-mix(in srgb, var(--red) 62%, #fff) 5px 10px); }
 .bars .none { height: 38px; background: none; border: 2px dashed color-mix(in srgb, var(--gold-ink) 38%, transparent); }
+/* O‘quvchi faolligi: kun ostidagi yashil nuqta */
+.bars.days { flex: none; height: 190px; }
+.bars.days div::after { content: ""; flex: none; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; }
+.bars.days .did::after { background: var(--jade); }
+.week-line { display: block; color: var(--jade); font-weight: 600; }
+.week-line.none { color: var(--red-ink); }
 
 .night { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 172px; padding: 22px; border-radius: 40px; background: var(--night); color: #fff; }
 .night-text { position: relative; display: block; max-width: 215px; }
@@ -357,6 +364,8 @@ audio { width: 100%; height: 42px; }
   .stat > svg:nth-child(2) { left: 11px; top: 10px; width: 22px; }
   .stat-label { left: 64px; right: 6px; font-size: 13px; }
   .stat b { left: 64px; font-size: 25px; }
+  .stat .long { font-size: 20px; }
+  .r-admin > input + .seg button { flex: 1 0 auto; font-size: 13px; }
   .week { padding: 0 12px 16px; }
   .bars i { width: 32px; }
   .bars .none { height: 32px; }

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { listenRound, shuffle, toneRound, type Choice } from "@/lib/drills";
+import { usePractising } from "@/lib/listens";
 import { speak, speakPinyin, hush } from "@/lib/speech";
 import { haptic } from "@/lib/telegram";
 import type { PracticeKind, PracticeWord, Reward } from "@/lib/types";
@@ -39,6 +40,7 @@ function buildRound(kind: PracticeKind, words: PracticeWord[], pool: PracticeWor
 }
 
 export default function Practice({ kind, lesson, word }: { kind: PracticeKind; lesson?: number; word?: number }) {
+  usePractising();
   const { pop, refresh, toast } = useApp();
   const [attempt, setAttempt] = useState(0);
   const [round, setRound] = useState<Round | null>(null);

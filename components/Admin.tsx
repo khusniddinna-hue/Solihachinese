@@ -156,14 +156,17 @@ function Lessons() {
   );
 }
 
-type Student = User & { completed: number; avg_score: number | null; last_seen: string; group: string | null };
+type Student = User & { completed: number; avg_score: number | null; last_seen: string; listens: number; days: number; group: string | null };
+
+let lastSort: "seen" | "quiet" = "seen"; // o‘quvchi sahifasidan qaytganda tartib saqlanadi
 
 function Students({ onChange }: { onChange(): void }) {
-  const { home, toast } = useApp();
+  const { home, toast, push } = useApp();
   const { busy, run } = useAction();
+  const [sort, setSort] = useState(lastSort);
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
-  const { data, error, reload } = useApi<Student[]>(`admin/students?q=${encodeURIComponent(query)}`);
+  const { data, error, reload } = useApi<Student[]>(`admin/students?sort=${sort}&q=${encodeURIComponent(query)}`);
   const { data: groups } = useApi<Group[]>("admin/groups");
   const [open, setOpen] = useState<Student | null>(null);
   useEffect(() => { const t = setTimeout(() => setQuery(q.trim()), 350); return () => clearTimeout(t); }, [q]);
@@ -190,6 +193,7 @@ function Students({ onChange }: { onChange(): void }) {
   return (
     <>
       <input type="search" aria-label="O‘quvchini qidirish" placeholder="Ism yoki username" value={q} onChange={(e) => setQ(e.target.value)} />
+      <Segmented value={sort} options={[["seen", "Oxirgi kirganlar"], ["quiet", "Kam shug‘ullangan"]]} onChange={(v) => { lastSort = v; setSort(v); }} />
       {!data && <Loading error={error} retry={reload} />}
       {data && !data.length && <Empty glyph="人" title="Hech kim topilmadi" text="Ismni boshqacha yozib ko‘ring." />}
       {asking.length > 0 && <section className="col" style={{ gap: 8 }}><h2>Ruxsat so‘raganlar</h2><div className="list cards">{asking.map((s) => (
@@ -200,7 +204,8 @@ function Students({ onChange }: { onChange(): void }) {
       {asking.length > 0 && rest.length > 0 && <h2>Hamma o‘quvchilar</h2>}
       {rest.length > 0 && <div className="list cards">{rest.map((s) => (
         <button className="item" key={s.id} onClick={() => show(s)}><Avatar user={s} />
-          <span className="grow"><h3 className="clip">{s.first_name} {s.last_name}</h3><span className="muted small">{s.role === "admin" ? "O‘qituvchi" : `${s.completed} dars, ${s.xp} ball${s.group ? `, ${s.group}` : ""}`}</span></span>{allowed(s) ? <Icon name="next" size={18} /> : <span className="tag">{s.access === "new" ? "Hali so‘ramagan" : "Ruxsat yo‘q"}</span>}</button>))}</div>}
+          <span className="grow"><h3 className="clip">{s.first_name} {s.last_name}</h3><span className="muted small">{s.role === "admin" ? "O‘qituvchi" : `${s.completed} dars, ${s.xp} ball${s.group ? `, ${s.group}` : ""}`}</span>
+            {s.role !== "admin" && allowed(s) && <span className={`small num week-line${s.days ? "" : " none"}`}>{s.days || s.listens ? `7 kunda ${s.listens} marta eshitgan, ${s.days} kun dars qilgan` : "7 kundan beri dars qilmagan"}</span>}</span>{allowed(s) ? <Icon name="next" size={18} /> : <span className="tag">{s.access === "new" ? "Hali so‘ramagan" : "Ruxsat yo‘q"}</span>}</button>))}</div>}
       {open && <Sheet onClose={() => setOpen(null)}>
         <div className="row"><Avatar user={open} size={56} /><div className="grow"><h2 className="clip">{open.first_name} {open.last_name}</h2><p className="muted small">{open.username ? `@${open.username}` : "Username yo‘q"}</p></div></div>
         <div className="card col small num">
@@ -209,6 +214,7 @@ function Students({ onChange }: { onChange(): void }) {
         {!allowed(open) && <><button className="btn" disabled={busy} onClick={() => allow(open, true)}>Ruxsat berish</button>
           <p className="muted small">Hozir u darslarni ko‘ra olmaydi. Ruxsat bersangiz, bot unga xabar yuboradi.</p></>}
         {open.role !== "admin" && allowed(open) && <>
+          <button className="btn" onClick={() => push({ name: "student", id: open.id })}><Icon name="sound" size={20} />Faolligini ko‘rish</button>
           {!!groups?.length && <label className="field">Guruhi<select value={open.group_id ?? ""} disabled={busy} onChange={(e) => access(open, { group_id: Number(e.target.value) || null }, "Guruh o‘zgardi")}>
             <option value="">Guruhsiz</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}</select></label>}
           <h3>Obuna: {subscribed(open) ? `${dayText(open.paid_until!)} gacha` : "yo‘q"}</h3>

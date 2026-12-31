@@ -40,3 +40,14 @@ export type Reward = { xp: number; streak: number };
 export const PRACTICE_KINDS = ["tone", "listen", "speak", "write"] as const;
 export type PracticeKind = (typeof PRACTICE_KINDS)[number];
 export type PracticeWord = Pick<Word, "id" | "hanzi" | "pinyin" | "translation" | "audio">;
+export type ActivityPeriod = { listens: number; texts: number; teacher: number; practice: number; days: number };
+export type Activity = {
+  user: Pick<User, "id" | "first_name" | "last_name" | "username" | "photo_url"> & { last_seen: string };
+  today: ActivityPeriod; week: ActivityPeriod; all: ActivityPeriod;
+  days: { day: string; studied: boolean; listens: number }[];
+  since: string | null; // eshitish hisobi boshlangan kun
+  lessons: {
+    id: number; title: string; hanzi: string; viewed: boolean; completed: boolean; quiz_best: number | null; has_quiz: boolean;
+    has_homework: boolean; homework_status: SubmissionStatus | null; score: number | null; texts: number; heard: number; listens: number;
+  }[];
+};

@@ -11,7 +11,7 @@ export type Route =
   | { name: "deck"; lesson?: number } | { name: "quiz"; lesson: number }
   | { name: "practice"; kind: PracticeKind; lesson?: number; word?: number }
   | { name: "admin"; tab?: "homework" | "lessons" | "students" | "groups" | "pay" | "bot" } | { name: "edit"; lesson: number }
-  | { name: "pay" } | { name: "group"; id: number }
+  | { name: "pay" } | { name: "group"; id: number } | { name: "student"; id: string }
   | { name: "voice"; lesson?: number | "all" };
 export type Tab = "home" | "words" | "homework" | "rank" | "profile";
 
@@ -137,7 +137,7 @@ export type Tone = "gold" | "jade" | "red" | "gray";
 /** Burchagi rangli kichik karta: belgi, nom va katta son */
 export function Stat({ icon, label, value, tone, onClick }: { icon: IconName; label: string; value: React.ReactNode; tone: Tone; onClick?: () => void }) {
   const Box = onClick ? "button" : "div";
-  return <Box className={`stat ${tone}`} onClick={onClick}><Corner /><Icon name={icon} size={26} /><span className="stat-label">{label}</span><b className="num">{typeof value === "number" ? <Count id={label} value={value} /> : value}</b></Box>;
+  return <Box className={`stat ${tone}`} onClick={onClick}><Corner /><Icon name={icon} size={26} /><span className="stat-label">{label}</span><b className={`num${String(value).length > 4 ? " long" : ""}`}>{typeof value === "number" ? <Count id={label} value={value} /> : value}</b></Box>;
 }
 
 /** Qatorning o‘ng tomonidagi doira tugmacha */
