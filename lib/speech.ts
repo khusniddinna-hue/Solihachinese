@@ -1,3 +1,4 @@
+import { heard } from "./listens";
 import syllables from "./syllables.json";
 
 const SYLLABLES = new Set(syllables);
@@ -161,27 +162,34 @@ const playFile = (url: string) => new Promise<boolean>((done) => {
   player.play().catch(() => done(false));
 });
 
-const playVoice = (text: string, voice: SpeechSynthesisVoice) => new Promise<void>((done) => {
+/** Haqiqatan yangrasa true (ruxsat berilmagan yoki xato bo‘lsa false). */
+const playVoice = (text: string, voice: SpeechSynthesisVoice) => new Promise<boolean>((done) => {
+  let started = false;
   const u = new SpeechSynthesisUtterance(text);
   u.voice = voice; u.lang = voice.lang; u.rate = 0.8;
-  u.onend = u.onerror = () => done();
-  setTimeout(done, 2000 + text.length * 700); // ba’zi telefonlar tugaganini xabar qilmaydi
+  u.onstart = () => { started = true; };
+  u.onend = () => done(true);
+  u.onerror = () => done(false);
+  setTimeout(() => done(started), 2000 + text.length * 700); // ba’zi telefonlar tugaganini xabar qilmaydi
   speechSynthesis.speak(u);
 });
 
 /** Tartib: o‘qituvchi yozgan audio, telefonning xitoycha ovozi, bo‘g‘inma-bo‘g‘in yozuvlar. Oxirigacha aytilsa true. */
 export async function speak(word: { hanzi: string; pinyin: string; audio?: string | null }) {
   const id = hush();
+  const count = heard(word); // o‘quvchi faolligi hisobi: faqat oxirigacha yangragani
   if (word.audio) {
-    if (await playFile(word.audio)) return id === run;
+    if (await playFile(word.audio)) { if (id === run) count(true); return id === run; }
     if (id !== run) return false;
   }
   const voice = chineseVoice();
   if (voice) {
-    await playVoice(word.hanzi, voice);
+    if (await playVoice(word.hanzi, voice) && id === run) count(false);
     return id === run;
   }
-  return playClips(id, syllableClips(word.pinyin)).catch(() => false);
+  const played = await playClips(id, syllableClips(word.pinyin)).catch(() => false);
+  if (played) count(false);
+  return played;
 }
 
 const RATE = 24000;

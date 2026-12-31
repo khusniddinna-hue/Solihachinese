@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
+import { usePractising } from "@/lib/listens";
 import { speak } from "@/lib/speech";
 import { haptic } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
@@ -8,6 +9,7 @@ import { Icon } from "./icons";
 import { Cheer, Empty, Header, Loading, Sound, Squares, useApp, useKeys } from "./ui";
 
 export default function Deck({ lesson }: { lesson?: number }) {
+  usePractising();
   const { pop, refresh, toast } = useApp();
   const [queue, setQueue] = useState<Word[] | null>(null);
   const [total, setTotal] = useState(0);

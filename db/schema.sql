@@ -237,3 +237,28 @@ alter table plans enable row level security;
 alter table payments enable row level security;
 alter table payme_transactions enable row level security;
 alter table certificates enable row level security;
+
+-- Ovoz eshitish hisobi: kun, matn va ovoz turi bo'yicha necha marta oxirigacha yangragani (app/api/listen).
+create table if not exists listens (
+  user_id bigint not null references users(id) on delete cascade,
+  day date not null,
+  key text not null,           -- lib/voice.ts dagi voiceKey (iyeroglif + pinyin)
+  teacher boolean not null,    -- true: o'qituvchi ovozi, false: tayyor ovoz
+  practice boolean not null,   -- true: mashq yoki kartochkada, false: o'zi bosib eshitgan
+  count int not null,
+  primary key (user_id, day, key, teacher, practice)
+);
+alter table listens enable row level security;
+
+-- Dars qilgan kunlar: lib/xp.ts dagi award va ovoz eshitish yozadi.
+create table if not exists study_days (
+  user_id bigint not null references users(id) on delete cascade,
+  day date not null,
+  primary key (user_id, day)
+);
+alter table study_days enable row level security;
+-- Oldingi kunlar ball tarixidan tiklanadi (o'qituvchi bahosi va taklif bali o'quvchining o'z ishi emas).
+insert into study_days (user_id, day)
+  select distinct user_id, (created_at at time zone 'Asia/Tashkent')::date from xp_log
+  where ref not like 'score:%' and ref not like 'invite:%' and ref <> 'invited'
+  on conflict do nothing;
