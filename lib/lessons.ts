@@ -8,6 +8,9 @@ import { phrasesOf, voiceKey } from "./voice";
 type StoredFile = { key: string; type: string };
 export const signFiles = (files: StoredFile[]) => files.map((f) => ({ url: signFile(f.key), type: f.type }));
 
+/** O‘qituvchining ovozli javobi uchun havola */
+export const signVoice = (voice: StoredFile | null) => voice && signFile(voice.key);
+
 /** Darsga qo‘shilgan fayllar, imzolangan havolalari bilan. Faqat darsga ruxsati tekshirilgan odamga bering. */
 export async function lessonFiles(lessonId: number): Promise<LessonFile[]> {
   const rows = await db()<{ id: number; key: string; name: string; type: string; size: number }[]>`
@@ -54,7 +57,7 @@ export async function loadLesson(id: number, user: User): Promise<Lesson> {
       from words w left join word_progress wp on wp.word_id = w.id and wp.user_id = ${user.id}
       where lesson_id = ${id} order by position, w.id`,
     sql<Question[]>`select id, prompt, options, answer, explanation from questions where lesson_id = ${id} order by position, id`,
-    sql`select id, lesson_id, note, files, status, score, feedback, submitted_at from submissions where lesson_id = ${id} and user_id = ${user.id}`,
+    sql`select id, lesson_id, note, files, status, score, feedback, voice, submitted_at from submissions where lesson_id = ${id} and user_id = ${user.id}`,
     sql`select viewed_at, completed_at, quiz_best from lesson_progress where lesson_id = ${id} and user_id = ${user.id}`,
     lessonFiles(id),
   ]);
@@ -63,7 +66,7 @@ export async function loadLesson(id: number, user: User): Promise<Lesson> {
     ...(lesson as unknown as Lesson), homework,
     voices, words: words.map((w) => signWord(w, voices)),
     questions: [...questions], files,
-    submission: submission ? ({ ...submission, files: signFiles(submission.files) } as Submission) : null,
+    submission: submission ? ({ ...submission, files: signFiles(submission.files), voice: signVoice(submission.voice) } as Submission) : null,
     viewed: !!progress?.viewed_at, completed: !!progress?.completed_at, quiz_best: progress?.quiz_best ?? null,
   };
 }

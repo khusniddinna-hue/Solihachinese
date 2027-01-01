@@ -48,6 +48,11 @@ export default function StudentScreen({ id }: { id: string }) {
               {l.has_quiz && <span className={`tag${l.quiz_best === null ? "" : l.quiz_best >= 70 ? " jade" : " red"}`}>{l.quiz_best === null ? "Test yechilmagan" : `Test ${l.quiz_best}%`}</span>}
               {l.homework_status === "accepted" && l.score !== null ? <span className="tag jade">Vazifa {l.score}/10</span> : l.homework_status ? homeworkTag[l.homework_status] : l.has_homework && <span className="tag">Vazifa topshirilmagan</span>}
             </span></span></div>))}</div>}
+      {a.mistakes.length > 0 && <section className="card col">
+        <h2>Tuzatilmagan xatolari</h2>
+        {a.mistakes.slice(0, 20).map((m) => <div key={m.id}><p>{m.prompt} <b style={{ color: "var(--jade)" }}>{m.options[m.answer]}</b></p><p className="muted small">{m.lesson}</p></div>)}
+        {a.mistakes.length > 20 && <p className="muted small num">va yana {a.mistakes.length - 20} ta</p>}
+      </section>}
       {rest > 0 && <p className="muted small num" style={{ padding: "0 6px" }}>{started.length ? `Yana ${rest} ta dars hali boshlanmagan.` : `Hali birorta dars boshlamagan (${rest} ta dars bor).`}</p>}
     </>
   );

@@ -58,6 +58,13 @@ export function HomeTab() {
           <Stat icon="cards" label="Takrorlash" value={home.due} tone="gold" onClick={() => (home.due ? push({ name: "deck" }) : setTab("words"))} />
           <Stat icon="book" label="Darslar" value={`${open.filter((l) => l.completed).length}/${open.length}`} tone="jade" />
         </div>
+        {home.answers.length > 0 && (
+          <button className="card row" onClick={() => push({ name: "lesson", id: home.answers[0].lesson_id, tab: "ask" })}>
+            <span className="tag jade"><Icon name="chat" size={20} /></span>
+            <span className="grow"><h3>Savolingizga javob keldi</h3><span className="muted small">{home.answers[0].lesson}</span></span>
+            <Icon name="next" size={20} />
+          </button>
+        )}
         {left <= 3 && (
           <button className="card row" onClick={() => push({ name: "pay" })}>
             <span className="tag gold"><Icon name="lock" size={20} /></span>
@@ -121,6 +128,13 @@ export function WordsTab() {
         ? <Night title={`${home.due} ta so‘z kutmoqda`} text="Bilgan so‘zlaringiz kamroq, qiynalganlaringiz ko‘proq so‘raladi." onClick={() => push({ name: "deck" })} />
         : <section className="card row"><PandaFace size={76} /><div className="grow"><h2>Bugungi takrorlash tugadi</h2>
           <p className="muted small">Yangi dars o‘tsangiz, uning so‘zlari shu yerga qo‘shiladi.</p></div></section>}
+      {home.mistakes > 0 && (
+        <button className="card row" onClick={() => push({ name: "mistakes" })}>
+          <span className="tag red"><Icon name="retry" size={20} /></span>
+          <span className="grow"><h3>Xatolarim</h3><span className="muted small num">Testlarda adashgan {home.mistakes} ta savolingizni qayta yeching</span></span>
+          <Icon name="next" size={20} />
+        </button>
+      )}
       <h2 className="part">Mashqlar</h2>
       <PracticeTiles />
       <h2 className="part">Darslar bo‘yicha</h2>
@@ -155,7 +169,7 @@ export function HomeworkTab() {
             <Tian sealed={r.status === "accepted"}>{r.hanzi || "字"}</Tian>
             <span className="grow">
               <h3>{r.title}</h3>
-              <span className="muted small clip" style={{ display: "block" }}>{r.status === "revise" ? r.feedback : r.homework}</span>
+              <span className="muted small clip" style={{ display: "block" }}>{r.status === "revise" ? r.feedback || "O‘qituvchi ovozli javob qoldirdi" : r.homework}</span>
               <span className="wrap" style={{ marginTop: 6 }}>
                 {r.status ? homeworkTag[r.status] : <span className="tag">Topshirilmagan</span>}
                 {r.score !== null && <span className="tag jade num">{r.score}/10</span>}
@@ -242,7 +256,7 @@ export function ProfileTab() {
         </section>
       </div>
       <section className="card row"><span className="grow"><h3>Bot xabarlari</h3>
-        <span className="muted small">{user.role === "admin" ? "Yangi odam ruxsat so‘raganda va vazifa topshirilganda xabar keladi" : "Yangi dars va so‘z takrorlash eslatmasi"}</span></span>
+        <span className="muted small">{user.role === "admin" ? "Yangi odam ruxsat so‘rasa, vazifa topshirilsa yoki savol berilsa, xabar keladi" : "Yangi dars va so‘z takrorlash eslatmasi"}</span></span>
         <button className="switch" role="switch" aria-label="Bot xabarlari" aria-checked={user.notify} disabled={busy} onClick={toggle} /></section>
       <section className="card col"><div><h3>Ko‘rinish</h3>
         <span className="muted small">{theme === "auto" ? "Telegram mavzusiga qarab o‘zi almashadi" : theme === "dark" ? "Ilova doim tungi rejimda ochiladi" : "Ilova doim yorug‘ rejimda ochiladi"}</span></div>

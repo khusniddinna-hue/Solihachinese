@@ -4,6 +4,7 @@ import { api, useApi } from "@/lib/client";
 import { haptic, tg } from "@/lib/telegram";
 import type { Lesson, Reward, Word } from "@/lib/types";
 import { parsePhrase, voiceKey } from "@/lib/voice";
+import Asks from "./Asks";
 import { FileList } from "./Files";
 import Homework from "./Homework";
 import { Panda, Spark, Star, Trail } from "./art";
@@ -14,10 +15,11 @@ import { FullscreenButton, Header, Loading, Mascot, Night, Segmented, Sheet, Sou
 
 type Part = "lesson" | "words" | "quiz" | "homework";
 
-export default function LessonScreen({ id, initial = "lesson", onPart }: { id: number; initial?: Part; onPart(p: Part): void }) {
+export default function LessonScreen({ id, initial = "lesson", onPart }: { id: number; initial?: Part | "ask"; onPart(p: Part): void }) {
   const { push, pop, toast, refresh } = useApp();
   const { data: l, error, reload } = useApi<Lesson>(`lessons/${id}`);
-  const [part, setPart] = useState<Part>(initial);
+  const [part, setPart] = useState<Part>(initial === "ask" ? "lesson" : initial);
+  const [focus] = useState(initial === "ask"); // onPart `initial` ni o‘zgartiradi, savollar esa keyinroq yuklanadi
   useEffect(() => onPart(part));
   const { busy, run } = useAction();
   if (!l) return <><Header title="" /><Loading error={error} retry={reload} /></>;
@@ -58,6 +60,7 @@ export default function LessonScreen({ id, initial = "lesson", onPart }: { id: n
           <button className="btn" disabled={busy} onClick={finish}>
             {!l.viewed ? (following ? `Tushundim, ${following[1].toLowerCase()}ga o‘tish` : "Darsni tugatdim") : following ? `${following[1]}ga o‘tish` : "Dars ko‘rilgan"}
           </button>
+          <Asks lesson={id} focus={focus} />
         </div>
         {l.words.length > 0 && <aside className="split-side desk"><h2>Dars so‘zlari</h2><WordList lesson={id} words={l.words} onPractice={() => push({ name: "deck", lesson: id })} /></aside>}
       </div>}

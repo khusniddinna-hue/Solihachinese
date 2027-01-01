@@ -13,7 +13,8 @@ export type LessonCard = {
   viewed: boolean; completed: boolean; quiz_best: number | null; homework_status: SubmissionStatus | null; locked: boolean;
 };
 export type Unit = { id: number; title: string; hanzi: string; published: boolean; group_id: number | null; group: string | null; lessons: LessonCard[] };
-export type Home = { user: User; units: Unit[]; due: number; today_xp: number; week: number[]; group: string | null; paid: boolean };
+export type Home = { user: User; units: Unit[]; due: number; today_xp: number; week: number[]; group: string | null; paid: boolean;
+  mistakes: number; answers: { lesson_id: number; lesson: string }[] }; // tuzatilmagan xatolar va o‘quvchi hali ko‘rmagan javoblar
 export type Plan = { id: number; title: string; days: number; price: number };
 export type PayMethod = "card" | "click" | "payme" | "manual";
 export type PayStatus = "pending" | "paid" | "rejected" | "cancelled";
@@ -22,11 +23,15 @@ export type Word = {
   example: string; example_pinyin: string; example_translation: string; audio: string | null; example_audio?: string | null; box?: number;
 };
 export type Question = { id: number; prompt: string; options: string[]; answer: number; explanation: string };
+export type Mistake = Question & { lesson_id: number; lesson: string };
+/** total: javob bergan o‘quvchilar, wrong: birinchi javobida adashganlar, popular: ular eng ko‘p tanlagan variant. */
+export type HardQuestion = Mistake & { total: number; wrong: number; popular: number | null; names: string[] };
+export type Ask = { id: number; question: string; answer: string; voice: string | null; answered_at: string | null; created_at: string; shared: boolean; seen: boolean; mine: boolean };
 export type SubmissionStatus = "pending" | "accepted" | "revise";
 export type Attachment = { url: string; type: string };
 export type Submission = {
   id: number; lesson_id: number; note: string; files: Attachment[]; status: SubmissionStatus;
-  score: number | null; feedback: string; submitted_at: string;
+  score: number | null; feedback: string; voice: string | null; submitted_at: string; // voice: ovozli javob havolasi
 };
 /** O‘qituvchi darsga qo‘shgan fayl (PDF, Word va hokazo). `download`: asl nomi bilan yuklab olish havolasi. */
 export type LessonFile = { id: number; name: string; type: string; size: number; url: string; download: string };
@@ -53,4 +58,5 @@ export type Activity = {
     id: number; title: string; hanzi: string; viewed: boolean; completed: boolean; quiz_best: number | null; has_quiz: boolean;
     has_homework: boolean; homework_status: SubmissionStatus | null; score: number | null; texts: number; heard: number; listens: number;
   }[];
+  mistakes: Mistake[]; // hali tuzatilmagan
 };

@@ -12,6 +12,7 @@ import Editor from "./Editor";
 import Gate, { Welcome } from "./Gate";
 import { Icon, type IconName } from "./icons";
 import LessonScreen from "./Lesson";
+import Mistakes, { HardQuestions } from "./Mistakes";
 import Pay from "./Pay";
 import Practice from "./Practice";
 import Quiz from "./Quiz";
@@ -30,6 +31,8 @@ function startRoute(): Route[] {
   const [page, id] = (new URLSearchParams(window.location.search).get("go") ?? "").split("-");
   if (page === "takrorlash") return [{ name: "deck" }];
   if (page === "tekshirish") return [{ name: "admin", tab: "homework" }];
+  if (page === "savollar") return [{ name: "admin", tab: "asks", ask: Number(id) || undefined }];
+  if (page === "savol" && Number(id)) return [{ name: "lesson", id: Number(id), tab: "ask" }];
   if (page === "ruxsat") return [{ name: "admin", tab: "students" }];
   if (page === "tolov") return [{ name: "admin", tab: "pay" }];
   if (page === "obuna") return [{ name: "pay" }];
@@ -137,7 +140,7 @@ function Shell() {
   };
   const top = stack.at(-1);
   const route: Route | undefined = top && isLocked(top) ? { name: "pay" } : top;
-  const inAdmin = stack.some((r) => ["admin", "edit", "voice", "student"].includes(r.name));
+  const inAdmin = stack.some((r) => ["admin", "edit", "voice", "student", "hard"].includes(r.name));
   // Kompyuterda menyu ichki sahifalarda ham ko‘rinadi: saqlanmagan o‘zgarish bo‘lsa, avval so‘raladi.
   const leave = async (then: () => void) => {
     if (guardRef.current && !(await guardRef.current())) return;
@@ -154,7 +157,9 @@ function Shell() {
           {route.name === "deck" && <Deck lesson={route.lesson} />}
           {route.name === "quiz" && <Quiz lesson={route.lesson} />}
           {route.name === "practice" && <Practice kind={route.kind} lesson={route.lesson} word={route.word} />}
-          {route.name === "admin" && <Admin initial={route.tab} />}
+          {route.name === "admin" && <Admin initial={route.tab} ask={route.ask} />}
+          {route.name === "mistakes" && <Mistakes />}
+          {route.name === "hard" && <HardQuestions />}
           {route.name === "group" && <GroupScreen id={route.id} />}
           {route.name === "student" && <StudentScreen id={route.id} />}
           {route.name === "pay" && <Pay />}
