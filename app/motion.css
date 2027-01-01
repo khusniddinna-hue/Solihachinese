@@ -43,7 +43,7 @@
 .lesson-top, .welcome-art { animation: fade .35s both; }
 .welcome-card { animation: enter .55s var(--ease) .1s backwards; }
 /* Mashqda tugmalar kutib turmasin */
-:is(.r-deck, .r-quiz, .r-practice, .r-say) > * { --i: 0; }
+:is(.r-deck, .r-quiz, .r-mistakes, .r-practice, .r-say) > * { --i: 0; }
 
 .list.cards > .item, .list.words > .item, .tiles button, .chips button, .ranks > div { animation: pop .5s var(--spring) calc(var(--i) * 45ms) backwards; }
 /* Pastga surganda qatorlar ko‘tarilib chiqadi (eski brauzerda bu qism shunchaki ishlamaydi) */

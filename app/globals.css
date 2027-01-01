@@ -269,6 +269,15 @@ button.item:active { background: var(--sunken); }
 .phrase .zh { font-size: 21px; line-height: 1.3; }
 .phrase b { font-weight: 500; color: var(--red-ink); font-size: 14px; display: block; }
 
+.said { white-space: pre-line; overflow-wrap: anywhere; }
+.asks { scroll-margin-top: calc(var(--top) + 16px); }
+.asks p { white-space: pre-line; overflow-wrap: anywhere; }
+.qa { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 22px; background: var(--bg); }
+.qa .q { font-weight: 600; }
+.qa .a { width: 100%; display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 3px solid var(--jade); }
+.hard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.hard .btn { align-self: flex-start; }
+
 /* Kartochka */
 .flash { display: grid; perspective: 1200px; width: 100%; flex: 1; min-height: 380px; max-height: 500px; }
 .flash > div { position: relative; transform-style: preserve-3d; transition: transform .4s cubic-bezier(.3, .8, .3, 1); }
@@ -401,15 +410,15 @@ audio { width: 100%; height: 42px; }
   .side-foot .icon-btn { color: var(--night-muted); }
 
   .screen, .screen.sub { max-width: 1240px; padding: var(--edge) 32px calc(var(--bottom) + 48px); gap: 18px; }
-  .screen.r-deck, .screen.r-quiz, .screen.r-practice, .screen.r-say { max-width: 840px; }
+  .screen.r-deck, .screen.r-quiz, .screen.r-mistakes, .screen.r-practice, .screen.r-say { max-width: 840px; }
   .r-edit > *, .r-pay > * { width: 100%; max-width: 820px; }
   .head .full-btn, .hello .full-btn, .lesson-top .full-btn { display: none; }
   .head h2 { font-size: 24px; }
   .screen > .btn, .split-main > .btn { width: auto; min-width: 260px; align-self: flex-start; }
-  .r-deck > .btn, .r-quiz > .btn, .r-practice > .btn, .r-say > .btn { width: 100%; }
+  .r-deck > .btn, .r-quiz > .btn, .r-mistakes > .btn, .r-practice > .btn, .r-say > .btn { width: 100%; }
   .t-words > .night, .t-words > .card { max-width: 560px; }
   .seg { width: 100%; max-width: 560px; }
-  .r-admin > .stats + .seg { max-width: 760px; }
+  .r-admin > .stats + .seg { max-width: 860px; }
   .card { padding: 24px; }
   .stats { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 
@@ -458,6 +467,7 @@ audio { width: 100%; height: 42px; }
   .lesson-body > .card { width: 100%; max-width: 760px; }
 
   .t-words > .tiles, .lesson-body > .tiles { grid-template-columns: repeat(4, 1fr); }
+  .hard { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
   .flash { max-height: 460px; }
   .option { min-height: 64px; }
   .foot { margin: 0; padding: 16px 0; }

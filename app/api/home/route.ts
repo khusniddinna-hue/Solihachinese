@@ -1,8 +1,9 @@
 import { freeLessons, getSettings, groupOf, hasAccess, inGroup } from "@/lib/access";
 import { db } from "@/lib/db";
 import { canEnter } from "@/lib/entry";
+import { isOpen } from "@/lib/mistakes";
 import { guestRoute } from "@/lib/route";
-import type { LessonCard, Locked, Unit } from "@/lib/types";
+import type { Home, LessonCard, Locked, Unit } from "@/lib/types";
 import { TODAY } from "@/lib/xp";
 
 export const GET = guestRoute(async ({ user }) => {
@@ -11,7 +12,7 @@ export const GET = guestRoute(async ({ user }) => {
   const admin = user.role === "admin";
   const settings = await getSettings();
   const open = hasAccess(user, settings);
-  const [units, lessons, [stats], week, [group]] = await Promise.all([
+  const [units, lessons, [stats], week, [group], [wrong], answers] = await Promise.all([
     sql<Omit<Unit, "lessons">[]>`select u.id, u.title, u.hanzi, u.published, u.group_id, g.title as "group"
       from units u left join groups g on g.id = u.group_id where (u.published or ${admin}) and ${inGroup(user)} order by u.position, u.id`,
     sql<LessonCard[]>`
@@ -40,6 +41,12 @@ export const GET = guestRoute(async ({ user }) => {
         and created_at >= date_trunc('week', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent'
       group by 1`,
     sql`select title from groups where id = ${user.group_id}`,
+    sql`select count(*)::int as n from question_answers a join questions q on q.id = a.question_id
+      join lessons l on l.id = q.lesson_id and l.published join units u on u.id = l.unit_id and u.published and ${inGroup(user)}
+      where ${isOpen(user, settings)}`,
+    sql<Home["answers"]>`select distinct on (l.id) l.id as lesson_id, l.title as lesson from asks a join lessons l on l.id = a.lesson_id and l.published
+      join units u on u.id = l.unit_id and u.published and ${inGroup(user)}
+      where a.user_id = ${user.id} and a.answered_at is not null and not a.seen order by l.id`,
   ]);
   const days = Array.from({ length: 7 }, (_, i) => week.find((w) => w.day === i + 1)?.xp ?? 0);
   const tashkentDay = (new Date(Date.now() + 5 * 3600e3).getUTCDay() + 6) % 7;
@@ -47,6 +54,6 @@ export const GET = guestRoute(async ({ user }) => {
     user: { ...user, streak: stats.streak_lost ? 0 : user.streak },
     units: units.map((u) => ({ ...u, lessons: lessons.filter((l) => l.unit_id === u.id) })),
     due: stats.due, week: days, today_xp: days[tashkentDay],
-    group: group?.title ?? null, paid: settings.paid,
+    group: group?.title ?? null, paid: settings.paid, mistakes: wrong.n, answers: [...answers],
   };
 });

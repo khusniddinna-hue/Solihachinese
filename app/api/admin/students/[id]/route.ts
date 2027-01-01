@@ -16,7 +16,7 @@ export const GET = adminRoute(async ({ params }): Promise<Activity> => {
       coalesce(sum(count) filter (where teacher), 0)::int as teacher, coalesce(sum(count) filter (where practice), 0)::int as practice,
       (select count(*)::int from study_days where user_id = ${id} and ${since}) as days
     from listens where user_id = ${id} and ${since}`;
-  const [[today], [week], [all], days, [{ since }], heard, voices, lessons, words] = await Promise.all([
+  const [[today], [week], [all], days, [{ since }], heard, voices, lessons, words, mistakes] = await Promise.all([
     period(sql`day = ${TODAY()}`), period(sql`day > ${TODAY()} - 7`), period(sql`true`),
     sql<Activity["days"]>`
       select d::date::text as day, exists (select 1 from study_days s where s.user_id = ${id} and s.day = d::date) as studied,
@@ -35,11 +35,14 @@ export const GET = adminRoute(async ({ params }): Promise<Activity> => {
       where l.published and u.published and (u.group_id is null or u.group_id = ${user.group_id}::int)
       order by u.position, u.id, l.position, l.id`,
     sql<(Word & { lesson_id: number })[]>`select lesson_id, hanzi, pinyin, example, example_pinyin from words`,
+    sql<Activity["mistakes"]>`select q.id, q.prompt, q.options, q.answer, q.explanation, l.id as lesson_id, l.title as lesson
+      from question_answers r join questions q on q.id = r.question_id join lessons l on l.id = q.lesson_id
+      where r.user_id = ${id} and r.open order by r.answered_at desc`,
   ]);
   const counts = new Map(heard.map((h) => [h.key, h.n])), recorded = new Set(voices.map((v) => v.key));
   const byLesson = Map.groupBy(words, (w) => w.lesson_id);
   return {
-    user: user as unknown as Activity["user"], today, week, all, days: [...days], since,
+    user: user as unknown as Activity["user"], today, week, all, days: [...days], since, mistakes: [...mistakes],
     lessons: lessons.map(({ body, ...l }) => {
       const own = byLesson.get(l.id) ?? [];
       // Pinyini bor yoki o‘qituvchi yozgan gapda ovoz tugmasi chiqadi (Phrase, components/Lesson.tsx); so‘zda doim.

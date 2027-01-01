@@ -1,5 +1,6 @@
 import { HttpError, requireAdmin, requireUser } from "./auth";
 import { canEnter } from "./entry";
+import { saveFile } from "./storage";
 import type { User } from "./types";
 
 type Ctx = { params: Promise<Record<string, string>> };
@@ -34,6 +35,13 @@ export function intParam(value: unknown) {
   return n;
 }
 export const text = (value: unknown, max = 5000) => String(value ?? "").trim().slice(0, max);
+/** Formadagi "voice" ovozini saqlaydi. Ovoz yo‘q bo‘lsa, null. */
+export async function voiceOf(form: FormData, folder: string) {
+  const file = form.get("voice");
+  if (!(file instanceof File) || !file.size) return null;
+  if (!file.type.startsWith("audio/")) throw new HttpError(400, "Audio topilmadi.");
+  return saveFile(folder, file);
+}
 export function required(value: unknown, label: string, max = 500) {
   const t = text(value, max);
   if (!t) throw new HttpError(400, `${label} to‘ldirilmagan.`);

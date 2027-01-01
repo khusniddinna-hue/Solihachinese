@@ -5,7 +5,7 @@ import { haptic } from "@/lib/telegram";
 import type { Lesson, Reward } from "@/lib/types";
 import { Icon } from "./icons";
 import Recorder from "./Recorder";
-import { Files, homeworkTag, useAction, useApp } from "./ui";
+import { Files, homeworkTag, Playback, useAction, useApp } from "./ui";
 
 /** Telefon rasmlari 5-10 MB bo‘ladi: yuborishdan oldin kichraytiriladi. */
 export async function shrink(file: File): Promise<File> {
@@ -66,6 +66,7 @@ export default function Homework({ lesson: l, onSent }: { lesson: Lesson; onSent
         <div className="row"><h2 className="grow">Sizning javobingiz</h2>{homeworkTag[s.status]}</div>
         {s.score !== null && <p><b className="num" style={{ fontSize: 26 }}>{s.score}/10</b></p>}
         {s.feedback && <p><b>O‘qituvchi:</b> {s.feedback}</p>}
+        {s.voice && <div className="col" style={{ gap: 6 }}><b>O‘qituvchining ovozli javobi</b><Playback key={s.voice.split("?")[0]} src={s.voice} /></div>}
         {s.note && !showForm && <p style={{ whiteSpace: "pre-line" }}>{s.note}</p>}
         <Files files={s.files} />
         {s.status === "pending" && !editing && <button className="btn plain s" onClick={() => setEditing(true)}>Javobni almashtirish</button>}

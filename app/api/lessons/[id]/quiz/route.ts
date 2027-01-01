@@ -1,6 +1,7 @@
 import { HttpError } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { assertLesson, refreshCompletion } from "@/lib/lessons";
+import { saveAnswers } from "@/lib/mistakes";
 import { intParam, userRoute } from "@/lib/route";
 import { award } from "@/lib/xp";
 
@@ -13,6 +14,7 @@ export const POST = userRoute(async ({ req, user, params }) => {
   const questions = await sql<{ id: number; answer: number }[]>`select id, answer from questions where lesson_id = ${id}`;
   if (!questions.length || !answers) throw new HttpError(400, "Bu darsda test yo‘q.");
   const right = questions.filter((q) => answers[q.id] === q.answer);
+  await saveAnswers(user.id, questions.filter((q) => Number.isInteger(answers[q.id]) && answers[q.id] >= 0 && answers[q.id] < 100).map((q) => ({ ...q, pick: answers[q.id] })));
   const percent = Math.round((right.length / questions.length) * 100);
 
   await sql`insert into lesson_progress (user_id, lesson_id, quiz_best) values (${user.id}, ${id}, ${percent})

@@ -7,14 +7,25 @@ class TelegramError extends Error {
   }
 }
 
+// TELEGRAM_API faqat sinovda: soxta Telegram serveri.
+const API = process.env.TELEGRAM_API ?? "https://api.telegram.org";
+
 export async function telegram<T = unknown>(method: string, body: object = {}): Promise<T> {
-  const res = await fetch(`https://api.telegram.org/bot${botToken()}/${method}`, {
+  const res = await fetch(`${API}/bot${botToken()}/${method}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     signal: AbortSignal.timeout(8000),
   });
   const data = await res.json();
   if (!data.ok) throw new TelegramError(method, data.error_code, data.description, data.parameters?.retry_after);
   return data.result;
+}
+
+/** Botga yuborilgan faylni yuklab oladi (Telegram 20 MB gacha beradi). */
+export async function telegramFile(id: string) {
+  const { file_path } = await telegram<{ file_path: string }>("getFile", { file_id: id });
+  const res = await fetch(`${API}/file/bot${botToken()}/${file_path}`, { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`Telegram file: ${res.status}`);
+  return res.blob();
 }
 
 export const appUrl = () =>
@@ -42,23 +53,24 @@ export async function choicesWork() {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** `go`: tugma ilovaning qaysi sahifasini ochadi (components/App.tsx dagi startRoute). */
-type Link = { button?: string; go?: string; choices?: { text: string; callback_data: string }[] };
+type Link = { button?: string; go?: string; choices?: { text: string; callback_data: string }[]; onSent?: (messageId: number) => PromiseLike<unknown> };
 // `choices`: chatning o‘zida bosiladigan tugmalar, javobini app/api/telegram qabul qiladi.
 
 /** Hech qachon xato bermaydi: o‘quvchi botni ochmagan yoki bloklagan bo‘lsa, unga boshqa ommaviy xabar yuborilmaydi. */
-export async function notify(chatId: string, text: string, { button = "Ilovani ochish", go, choices }: Link = {}) {
+export async function notify(chatId: string, text: string, { button = "Ilovani ochish", go, choices, onSent }: Link = {}) {
   const url = appUrl() && `${appUrl()}/${go ? `?go=${go}` : ""}`;
   const keyboard = [...(choices ? [choices] : []), ...(url ? [[{ text: button, web_app: { url } }]] : [])];
-  const send = () => telegram("sendMessage", {
+  const send = () => telegram<{ message_id: number }>("sendMessage", {
     chat_id: chatId, text,
     ...(keyboard.length && { reply_markup: { inline_keyboard: keyboard } }),
   });
   try {
-    await send().catch(async (e) => {
+    const sent = await send().catch(async (e) => {
       if (!(e instanceof TelegramError) || e.code !== 429) throw e;
       await sleep(Math.min(e.retryAfter, 30) * 1000);
       return send();
     });
+    await onSent?.(sent.message_id);
     return true;
   } catch (e) {
     console.warn("notify:", (e as Error).message);

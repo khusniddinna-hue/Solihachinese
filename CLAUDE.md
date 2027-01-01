@@ -53,6 +53,9 @@ Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funks
 - Bot xabarlari: `lib/bot.ts` dagi `notify` (bitta odamga) va `broadcast` (ko'pchilikka, `bot_log` bir xabarni ikki marta yubormaydi). Tugma manzili `/?go=...`, uni `App.tsx` dagi `startRoute` ochadi. Kunlik eslatma: `app/api/cron/daily`, vaqti `vercel.json` da (UTC), `CRON_SECRET` bilan himoyalangan.
 - O'qituvchi ovozi: so'zniki `words.audio` da, ibora va misol gaplarniki `voices` jadvalida, kaliti matn va pinyindan yasaladi (`lib/voice.ts`). Yozuvlar yuklashdan oldin WAV qilinadi (`cleanVoice`), shunda Android'da yozilgani iPhone'da ham eshitiladi.
 - O'quvchi faolligi (`Student.tsx`, `GET /api/admin/students/ID`): ovoz oxirigacha yangrasa, `lib/speech.ts` dagi `speak` uni `lib/listens.ts` navbatiga qo'shadi, u `/api/listen` ga to'plab yuboradi va `listens` jadvalida kun bo'yicha sanaladi. Eshitishga ball berilmaydi, o'qituvchining eshitgani va ohang mashqidagi alohida bo'g'inlar (`speakPinyin`) sanalmaydi. Yangi mashq ekrani `usePractising()` ni chaqirsin ("mashqda eshitgan" hisobi). Dars qilgan kunlar `study_days` da: `award` va `/api/listen` yozadi.
+- Xatolar: testdagi har bir javob `question_answers` ga yoziladi (`lib/mistakes.ts`): `open` o'quvchining "Xatolarim" mashqi uchun, `first_*` (birinchi javob, o'zgarmaydi) o'qituvchining "Qiyin savollar" sahifasi uchun (`Mistakes.tsx`). Savolning varianti yoki to'g'ri javobi tahrirlansa, uning javoblari o'chadi. Ball testdagi `question:ID` bilan umumiy.
+- Savol-javob: `lib/asks.ts`, `Asks.tsx` (dars ostida), `AdminAsks.tsx` (Boshqaruv, Savol). O'qituvchi ilovadan ham, botdan ham (matn yoki ovoz) javob beradi, ikkalasi ham `answerAsk` orqali yoziladi. Botdagi xabar qaysi savolniki ekani `ask_posts` jadvalidan topiladi, matndan emas. Berilgan javob faqat ilovada tahrirlanadi. Savolni faqat egasi va o'qituvchilar ko'radi, `shared` bo'lsa hammaga, lekin ismsiz chiqadi.
+- O'qituvchining ovozli javobi (vazifa va savolga): `VoiceNote.tsx` yozadi, 2 daqiqagacha, WAV (4 MB ga sig'ishi uchun 30 soniyadan uzuni 16 kHz). Botda yozilgani OGG: telefon ocha olmasa, `Playback` (`ui.tsx`) uni `ogg-opus-decoder` bilan o'zi ochadi.
 - Ball: `xp_log` da `(user_id, ref)` yagona, shuning uchun bir ish uchun ball ikki marta berilmaydi.
 - Darsga ruxsat faqat `lib/access.ts` da hal qilinadi va `assertLesson` (`lib/lessons.ts`) orqali tekshiriladi: guruh bo'limi (`units.group_id`) va pullik rejim. Dars yoki so'z beradigan har bir yangi yo'l shundan foydalansin.
 - Pullik rejim: `settings.paid`, standart holatda o'chiq. Uni egasi Boshqaruv, To'lov, Sozlash bo'limida yoqadi, kod yoki SQL bilan yoqmang. Obuna muddati `users.paid_until`, uni faqat `lib/payments.ts` dagi `settle` / `refund` o'zgartiradi.
@@ -63,7 +66,7 @@ Vercel'dagi muhit o'zgaruvchilari (Production) `.env.example` da sanalgan. Funks
 
 ## Kompyuterda ishga tushirish
 
-Postgres kerak: `DATABASE_URL=... npm run db`, keyin `DATABASE_URL=... TELEGRAM_BOT_TOKEN=... npm run dev`. Ilova faqat Telegram `initData` bilan ochiladi; sinovda imzolangan `window.Telegram.WebApp` soxtalashtiriladi.
+Postgres kerak: `DATABASE_URL=... npm run db`, keyin `DATABASE_URL=... TELEGRAM_BOT_TOKEN=... npm run dev`. Ilova faqat Telegram `initData` bilan ochiladi; sinovda imzolangan `window.Telegram.WebApp` soxtalashtiriladi, `TELEGRAM_API` bilan soxta Telegram serveri ko'rsatiladi.
 
 ## Keyingi reja
 
